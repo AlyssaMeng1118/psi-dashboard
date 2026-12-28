@@ -1105,8 +1105,10 @@ var OPEN_I18N={
 });
 var LANG="zh";
 function T(k){var d=DICT[LANG];return (d&&d[k]!==undefined)?d[k]:DICT.zh[k];}
-function TT(k,m){var s=(DICT[LANG].t&&DICT[LANG].t[k])||DICT.zh.t[k]||k;
-  return s.replace(/\{(\w+)\}/g,function(_,x){return (m&&m[x]!==undefined)?m[x]:"";});}
+function TT(k,m){
+  var s=(DICT[LANG]&&DICT[LANG][k])||(DICT[LANG]&&DICT[LANG].t&&DICT[LANG].t[k])||DICT.zh[k]||(DICT.zh.t&&DICT.zh.t[k])||k;
+  return String(s).replace(/\{(\w+)\}/g,function(_,x){return (m&&m[x]!==undefined)?m[x]:"";});
+}
 function ST(c){return (DICT[LANG].st&&DICT[LANG].st[c])||DICT.zh.st[c]||c;}
 function RK(c){return (DICT[LANG].risk&&DICT[LANG].risk[c])||DICT.zh.risk[c]||c;}
 function TH(k){var d=(DICT[LANG].th||{})[k]||DICT.zh.th[k];return d?d[0]:k;}
@@ -3660,8 +3662,11 @@ async function opCommit(label,mutate,entity,entityId,auditAction,auditPayload,to
     toast(TT(toastKey||"opImported",{n:items.length}));
   }catch(err){
     console.error("opCommit failed",err);
-    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:String(err&&err.message||err)}});}catch(_){}}
-    toast(TT("importFail",{m:err&&err.message||err}));
+    var detail=err&&(err.message||err.code||String(err));
+    if(err&&err.details)detail+=" | "+err.details;
+    if(err&&err.hint)detail+=" | "+err.hint;
+    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:detail}});}catch(_){}}
+    toast(TT("importFail",{m:detail}));
   }finally{imApplying=false;}
 }
 async function deleteOpening(id){
