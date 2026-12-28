@@ -5387,9 +5387,9 @@ function setMode(m){
     if (!sb) throw new Error('Supabase 客户端未加载（检查网络或 config.js）');
     var res = await sb.auth.signInWithPassword({ email: email, password: password });
     if (res.error) throw res.error;
-    session = { email: email };
+    session = { email: email, id: res.data.user.id, userId: res.data.user.id };
     var profile = await loadProfile(res.data.user.id);
-    session = Object.assign({ email: email }, profile);
+    session = Object.assign({ email: email, id: res.data.user.id, userId: res.data.user.id }, profile);
     if (session.role === 'customer' && !session.customerId) {
       throw new Error('该账号尚未分配客户（customer_id），请联系管理员初始化。');
     }
@@ -5639,9 +5639,9 @@ function setMode(m){
         try {
           var userRes = await sb.auth.getUser();
           if (userRes.data && userRes.data.user) {
-            session = saved;
+            session = Object.assign({}, saved, { id: userRes.data.user.id, userId: userRes.data.user.id });
             var profile = await loadProfile(userRes.data.user.id);
-            session = Object.assign({}, saved, profile);
+            session = Object.assign({}, saved, { id: userRes.data.user.id, userId: userRes.data.user.id }, profile);
             if (session.role === 'admin' && !session.customerId) {
               await showCustomerPicker();
               return;
