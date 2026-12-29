@@ -60,6 +60,12 @@ section.tab.on{display:block;animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 /* SECTION: kpi */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:11px;margin-top:14px}
+.kpi-group{margin-top:16px}
+.kpi-group:first-child{margin-top:0}
+.kpi-group-title{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-size:14px;font-weight:800;color:#1f2937}
+.kpi-group-title::before{content:"";width:4px;height:18px;border-radius:999px;background:#ff6900}
+.kpi-group-title .grp-note{font-size:12px;font-weight:600;color:#6b7280}
+.kpi-group .kpis{margin-top:0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:var(--sh1);min-width:0;position:relative;overflow:hidden}
 .kpi:hover{box-shadow:var(--sh)}
 .kpi .ic{font-size:15px;line-height:1}
@@ -746,12 +752,30 @@ zh:{
  st:{mismatch:"数据异常",negative:"库存为负",late:"ETA逾期",await:"待录入",toprod:"待装柜",tosail:"待开船",transit:"海上在途",
    toclear:"待清关入库",clearing:"清关中",nosale:"已分未零售",low:"库存偏低",ok:"正常推进"},
  risk:{safe:"安全",watch:"需改善",high:"库存高风险"},
- kpi:[["📦","总PO数量","客户已下单","c-amber","po"],["🚢","在途量","已开船未到港","c-blue","transit"],
-   ["🛃","清关","到港未入库 · 含清关在途","c-amber","atport"],["📥","已入库","本期累计入库数量（不含期初）","c-green","central"],["🏗️","期初库存","中央仓/经销商/门店初始余额","c-blue","opening"],["📦","可用库存","期初库存 + 本期入库","c-teal","available"],
-   ["📤","Sale Through","批发出货合计","c-red","wholesale"],["🏪","IBD库存","IBD 渠道库存合计","c-amber","dealerstock"],
-   ["💰","Sale Out","EBD 零售合计","c-purple","retail"],
-   ["📈","日均零售","近 N 天 EBD 平均 · 自动刷新","c-green","daily"],["✅","分销完成率","已批发 ÷ 累计入库","c-blue","rate"],
-   ["🔄","门店去化","EBD 零售 ÷ 门店配货","c-blue","sell"],["⚠️","逾期/异常","ETA 逾期、数据异常或负库存","c-red","over"]],
+ kpiGroups:[
+   {title:"国代口径 · AIMA MYA EBD",items:[
+     ["📦","总PO数量","客户已下单","c-amber","po"],
+     ["🚢","在途量","已开船（有提单）","c-blue","transit"],
+     ["🛃","清关/在途待入库","已开船 − 已入库","c-amber","atport"],
+     ["📥","已入库","本期累计入库（不含期初）","c-green","central"],
+     ["📤","Sale Through","AIMA MYA EBD · 批发出货合计","c-red","wholesale"],
+     ["💰","Sale Out","AIMA MYA EBD · 零售合计","c-purple","retail"],
+     ["📈","日均零售","AIMA MYA EBD · 近 N 天日均","c-green","daily"]
+   ]},
+   {title:"终端口径 · IBD",items:[
+     ["🏪","IBD库存","IBD 渠道库存合计","c-amber","dealerstock"],
+     ["💰","Sale Out","IBD SO · 零售合计","c-purple","ibdso"],
+     ["⚡","平均店效","当月 IBD 总 SO ÷ IBD 数量","c-teal","storeeff"]
+   ]}
+ ],
+ kpi:[["📦","总PO数量","客户已下单","c-amber","po"],["🚢","在途量","已开船（有提单）","c-blue","transit"],
+   ["🛃","清关/在途待入库","已开船 − 已入库","c-amber","atport"],["📥","已入库","本期累计入库（不含期初）","c-green","central"],
+   ["📤","Sale Through","AIMA MYA EBD · 批发出货合计","c-red","wholesale"],
+   ["💰","Sale Out","AIMA MYA EBD · 零售合计","c-purple","retail"],
+   ["📈","日均零售","AIMA MYA EBD · 近 N 天日均","c-green","daily"],
+   ["🏪","IBD库存","IBD 渠道库存合计","c-amber","dealerstock"],
+   ["💰","Sale Out","IBD SO · 零售合计","c-purple","ibdso"],
+   ["⚡","平均店效","当月 IBD 总 SO ÷ IBD 数量","c-teal","storeeff"]],
  th:{sku:["SKU/品名","ITEM"],pi:["PI号","PROFORMA"],bl:["提单号","B/L"],ctr:["柜号","CNTR"],vsl:["船名/航次","VESSEL"],
   po:["PO数量","ORDERED"],loaded:["已装柜","LOADED"],sailed:["已开船","DEPARTED"],arrived:["已到港","ARRIVED"],
   customs:["清关中","CUSTOMS"],instock:["已入库","IN BOUND"],wholesale:["已分销","SALE THROUGH"],cstock:["中央仓库存","INVENTORY"],
@@ -831,12 +855,30 @@ en:{
  st:{mismatch:"Qty mismatch",negative:"Negative stock",late:"ETA overdue",await:"Awaiting data",toprod:"Awaiting loading",tosail:"Awaiting departure",
    transit:"In transit",toclear:"Awaiting receipt",clearing:"In customs",nosale:"No sell-out yet",low:"Low stock",ok:"On track"},
  risk:{safe:"Safe",watch:"Needs attention",high:"High risk"},
- kpi:[["📦","Total PO","Ordered by agent","c-amber","po"],["🚢","In transit","Departed, not arrived","c-blue","transit"],
-   ["🛃","Customs","Arrived, not inbound · incl. clearance","c-amber","atport"],["📥","Inbound","Period receipts, excluding opening","c-green","central"],["🏗️","Opening stock","Initial balance: central/dealer/branch","c-blue","opening"],["📦","Available stock","Opening + period inbound","c-teal","available"],
-   ["📤","Sale Through","Wholesale shipments total","c-red","wholesale"],["🏪","IBD Stock","IBD channel inventory total","c-amber","dealerstock"],
-   ["💰","Sale Out","EBD retail total","c-purple","retail"],
-   ["📈","Daily Retail","EBD avg. last N days · auto refresh","c-green","daily"],["✅","Distribution Rate","Wholesale / cumulative inbound","c-blue","rate"],
-   ["🔄","Store Sell-through","EBD retail / branch allocation","c-blue","sell"],["⚠️","Overdue / Issues","ETA overdue, mismatch or negative stock","c-red","over"]],
+ kpiGroups:[
+   {title:"Agent view · AIMA MYA EBD",items:[
+     ["📦","Total PO","Ordered by agent","c-amber","po"],
+     ["🚢","In transit","Shipped with B/L","c-blue","transit"],
+     ["🛃","Customs / Pending receipt","Shipped − inbound","c-amber","atport"],
+     ["📥","Inbound","Period receipts, excluding opening","c-green","central"],
+     ["📤","Sale Through","AIMA MYA EBD · wholesale total","c-red","wholesale"],
+     ["💰","Sale Out","AIMA MYA EBD · retail total","c-purple","retail"],
+     ["📈","Daily Retail","AIMA MYA EBD · last N days avg.","c-green","daily"]
+   ]},
+   {title:"Terminal view · IBD",items:[
+     ["🏪","IBD Stock","IBD channel inventory total","c-amber","dealerstock"],
+     ["💰","Sale Out","IBD SO · retail total","c-purple","ibdso"],
+     ["⚡","Avg. store productivity","Current-month IBD SO / IBD count","c-teal","storeeff"]
+   ]}
+ ],
+ kpi:[["📦","Total PO","Ordered by agent","c-amber","po"],["🚢","In transit","Shipped with B/L","c-blue","transit"],
+   ["🛃","Customs / Pending receipt","Shipped − inbound","c-amber","atport"],["📥","Inbound","Period receipts, excluding opening","c-green","central"],
+   ["📤","Sale Through","AIMA MYA EBD · wholesale total","c-red","wholesale"],
+   ["💰","Sale Out","AIMA MYA EBD · retail total","c-purple","retail"],
+   ["📈","Daily Retail","AIMA MYA EBD · last N days avg.","c-green","daily"],
+   ["🏪","IBD Stock","IBD channel inventory total","c-amber","dealerstock"],
+   ["💰","Sale Out","IBD SO · retail total","c-purple","ibdso"],
+   ["⚡","Avg. store productivity","Current-month IBD SO / IBD count","c-teal","storeeff"]],
  th:{sku:["SKU / Item",""],pi:["PI no.","PROFORMA"],bl:["B/L no.",""],ctr:["Container","CNTR"],vsl:["Vessel / Voyage",""],
   po:["PO qty","ORDERED"],loaded:["Loaded","LOADED"],sailed:["Departed","DEPARTED"],arrived:["Arrived","ARRIVED"],
   customs:["In customs","CLEARING"],instock:["In bound","RECEIVED"],wholesale:["Sale through","WHOLESALE"],cstock:["Inventory","CENTRAL"],
@@ -917,12 +959,30 @@ my:{
  st:{mismatch:"အရေအတွက် မကိုက်",negative:"လက်ကျန် အနှုတ်",late:"ETA နောက်ကျ",await:"ဒေတာစောင့်",toprod:"တင်ရန်ကျန်",tosail:"ထွက်ရန်ကျန်",
    transit:"ပင်လယ်ပြည်တွင်း",toclear:"လက်ခံရန်ကျန်",clearing:"အကောက်ခွန်စစ်ဆေးနေ",nosale:"ဆိုင်မရောင်းသေး",low:"လက်ကျန်နည်း",ok:"ပုံမှန်"},
  risk:{safe:"လုံခြုံ",watch:"ပြင်ဆင်ရန်",high:"အန္တရာယ်မြင့်"},
- kpi:[["📦","စုစုပေါင်း PO","ဖောက်သည်မှာယူပြီး","c-amber","po"],["🚢","သယ်ယူနေ","သင်္ဘောထွက်ပြီး မရောက်သေး","c-blue","transit"],
-   ["🛃","အကောက်ခွန်","ဆိပ်ကမ်းရောက်ပြီး မဝင်သေး · အကောက်ခွန် ဆောင်ဆဲ","c-amber","atport"],["📥","လက်ခံရရှိပြီး","ကာလအတွင်း လက်ခံရရှိမှု (အဖွင့်မပါ)","c-green","central"],["🏗️","အဖွင့်စတော့","ဗဟို/အေးဂျင့်/ဆိုင် အစောပိုင်းလက်ကျန်","c-blue","opening"],["📦","ရရှိနိုင်စတော့","အဖွင့် + ကာလလက်ခံရရှိမှု","c-teal","available"],
-   ["📤","Sale Through","လက်ကားထွက် စုစုပေါင်း","c-red","wholesale"],["🏪","IBD စတော့","IBD ချန်နယ်စတော့ စုစုပေါင်း","c-amber","dealerstock"],
-   ["💰","Sale Out","EBD လက်လီ စုစုပေါင်း","c-purple","retail"],
-   ["📈","နေ့စဉ်လက်လီ","N ရက် EBD ပျမ်းမျှ · အလိုအလျောက်","c-green","daily"],["✅","ဖြန့်ဝေနှုန်း","လက်ကားရောင်းချပြီး ÷ စုစုပေါင်းလက်ခံရရှိ","c-blue","rate"],
-   ["🔄","ဆိုင်ရောင်းနှုန်း","EBD လက်လီ ÷ ဆိုင်ပို့","c-blue","sell"],["⚠️","ကာလကျော်/ပြဿနာ","ETA ကျော်၊ ဒေတာမကိုက် သို့မဟုတ် စတော့အနုတ်","c-red","over"]],
+ kpiGroups:[
+   {title:"အေးဂျင့်အဆင့် · AIMA MYA EBD",items:[
+     ["📦","စုစုပေါင်း PO","ဖောက်သည်မှာယူပြီး","c-amber","po"],
+     ["🚢","သယ်ယူနေ","B/L ပါ ပို့ပြီး","c-blue","transit"],
+     ["🛃","အကောက်ခွန်/ဝင်ရောက်မှုစောင့်ဆိုင်း","ပို့ပြီး − ဂိုဒေါင်ဝင်","c-amber","atport"],
+     ["📥","လက်ခံရရှိပြီး","ကာလအတွင်း လက်ခံရရှိမှု (အဖွင့်မပါ)","c-green","central"],
+     ["📤","Sale Through","AIMA MYA EBD · လက်ကားထွက်","c-red","wholesale"],
+     ["💰","Sale Out","AIMA MYA EBD · လက်လီ","c-purple","retail"],
+     ["📈","နေ့စဉ်လက်လီ","AIMA MYA EBD · N ရက်ပျမ်းမျှ","c-green","daily"]
+   ]},
+   {title:"Terminal · IBD",items:[
+     ["🏪","IBD စတော့","IBD ချန်နယ်စတော့ စုစုပေါင်း","c-amber","dealerstock"],
+     ["💰","Sale Out","IBD SO · လက်လီ","c-purple","ibdso"],
+     ["⚡","ဆိုင်ပျမ်းမျှစွမ်းဆောင်ရည်","လက်ရှိလ IBD SO ÷ IBD အရေအတွက်","c-teal","storeeff"]
+   ]}
+ ],
+ kpi:[["📦","စုစုပေါင်း PO","ဖောက်သည်မှာယူပြီး","c-amber","po"],["🚢","သယ်ယူနေ","B/L ပါ ပို့ပြီး","c-blue","transit"],
+   ["🛃","အကောက်ခွန်/ဝင်ရောက်မှုစောင့်ဆိုင်း","ပို့ပြီး − ဂိုဒေါင်ဝင်","c-amber","atport"],["📥","လက်ခံရရှိပြီး","ကာလအတွင်း လက်ခံရရှိမှု (အဖွင့်မပါ)","c-green","central"],
+   ["📤","Sale Through","AIMA MYA EBD · လက်ကားထွက်","c-red","wholesale"],
+   ["💰","Sale Out","AIMA MYA EBD · လက်လီ","c-purple","retail"],
+   ["📈","နေ့စဉ်လက်လီ","AIMA MYA EBD · N ရက်ပျမ်းမျှ","c-green","daily"],
+   ["🏪","IBD စတော့","IBD ချန်နယ်စတော့ စုစုပေါင်း","c-amber","dealerstock"],
+   ["💰","Sale Out","IBD SO · လက်လီ","c-purple","ibdso"],
+   ["⚡","ဆိုင်ပျမ်းမျှစွမ်းဆောင်ရည်","လက်ရှိလ IBD SO ÷ IBD အရေအတွက်","c-teal","storeeff"]],
  th:{sku:["SKU / ကုန်ပစ္စည်း",""],pi:["PI အမှတ်",""],bl:["B/L အမှတ်",""],ctr:["ကွန်တိန်နာ",""],vsl:["သင်္ဘော / ခရီးစဉ်",""],
   po:["PO အရေအတွက်",""],loaded:["တင်ဆောင်ပြီး",""],sailed:["ထွက်ခွာပြီး",""],arrived:["ဆိပ်ကမ်းရောက်",""],
   customs:["အကောက်ခွန်",""],instock:["သိုလှောင်ရုံဝင်",""],wholesale:["လျှောက်လမ်းသို့",""],cstock:["အလယ်ရုံ လက်ကျန်",""],
@@ -1118,13 +1178,14 @@ function RK(c){return (DICT[LANG].risk&&DICT[LANG].risk[c])||DICT.zh.risk[c]||c;
 function TH(k){var d=(DICT[LANG].th||{})[k]||DICT.zh.th[k];return d?d[0]:k;}
 function THS(k){var d=(DICT[LANG].th||{})[k]||DICT.zh.th[k];return d?d[1]:"";}
 function KDEF(){return DICT[LANG].kpi||DICT.zh.kpi;}
+function KGRP(){return DICT[LANG].kpiGroups||DICT.zh.kpiGroups||null;}
 var SUP_K=["po","loaded","sailed","arrived","customs","instock","wholesale"];
 var SUPN_ZH=["PO数量","已装柜","已开船","已到港","清关中","已入库","已分销"];
 var SUPN_EN=["PO qty","Loaded","Departed","Arrived","In customs","In bound","Sale through"];
 var SUPN_MY=["PO","တင်ဆောင်ပြီး","ထွက်ခွာပြီး","ဆိပ်ကမ်းရောက်","အကောက်ခွန်","လက်ခံရရှိ","ဖြန့်ဝေပြီး"];
 function SUPN(){return LANG==="en"?SUPN_EN:(LANG==="my"?SUPN_MY:SUPN_ZH);}
-var SEGN_ZH=["待装柜","待开船","海上在途","待清关","待入库","待分销","渠道未消化"];
-var SEGN_EN=["To load","To depart","At sea","To clear","To receive","To allocate","Not sold through"];
+var SEGN_ZH=["未发货","已发货/在途","到港/清关","待入库","已入库","待分销","渠道未消化"];
+var SEGN_EN=["Not shipped","Shipped / in transit","Arrival / customs","Pending receipt","Received","Pending distribution","Channel unsold"];
 var SEGN_MY=["တင်ရန်ကျ","ထွက်ရန်ကျ","ပင်လယ်ပြည်","အကောက်ခွန်ကျ","လက်ခံရန်ကျ","ဆိုင်ပို့ရန်ကျ","မရောင်းသေး"];
 function SEGN(){return LANG==="en"?SEGN_EN:(LANG==="my"?SEGN_MY:SEGN_ZH);}
 var COLORS=["#1a1a1a","#FF6900","#FF8A3D","#4D9DFF","#0d9488","#F5B544","#A78BFA"];
@@ -1536,14 +1597,28 @@ function applyLang(){
 /* SECTION: kpi */
 function buildKpis(){
   var box=$("#kpis");box.innerHTML="";
-  KDEF().forEach(function(d){
-    var c=ce("div","kpi "+d[3]);c.dataset.code=d[4];c.title=d[2];
-    var ic=ce("div","ic");ic.textContent=d[0];
-    var lb=ce("div","lb");lb.textContent=d[1];
-    var vl=ce("div","vl");vl.textContent="0";
-    var sb=ce("div","sb");sb.textContent=d[2];
-    c.appendChild(ic);c.appendChild(lb);c.appendChild(vl);c.appendChild(sb);box.appendChild(c);
-  });
+  var groups=KGRP();
+  if(groups&&groups.length){
+    groups.forEach(function(g){
+      var wrap=ce("div","kpi-group");
+      var title=ce("div","kpi-group-title");
+      title.appendChild(document.createTextNode(g.title||""));
+      if(g.note){var note=ce("span","grp-note");note.textContent=g.note;title.appendChild(note);}
+      var grid=ce("div","kpis");
+      (g.items||[]).forEach(function(d){grid.appendChild(makeKpiCard(d));});
+      wrap.appendChild(title);wrap.appendChild(grid);box.appendChild(wrap);
+    });
+  }else{
+    KDEF().forEach(function(d){box.appendChild(makeKpiCard(d));});
+  }
+}
+function makeKpiCard(d){
+  var c=ce("div","kpi "+d[3]);c.dataset.code=d[4];c.title=d[2];
+  var ic=ce("div","ic");ic.textContent=d[0];
+  var lb=ce("div","lb");lb.textContent=d[1];
+  var vl=ce("div","vl");vl.textContent="0";
+  var sb=ce("div","sb");sb.textContent=d[2];
+  c.appendChild(ic);c.appendChild(lb);c.appendChild(vl);c.appendChild(sb);return c;
 }
 function totals(){
   var T={};SUP_K.forEach(function(k){T[k]=0;});
@@ -1557,8 +1632,10 @@ function renderKpis(){
   // 期初库存作为初始余额进入分母：期初仓+累计入库、期初门店+累计配货；期初为 0 时与原口径一致
   var opWh=opTypeTotal("warehouse"),opStore=opTypeTotal("store"),opDealer=opTypeTotal("dealer"),opAll=opWh+opDealer+opStore;
   var avail=AGG.instock+opWh,sellDen=al+opStore;
-  var vals={po:fmt(AGG.po),transit:fmt(Math.max(0,AGG.sailed-AGG.arrived)),atport:fmt(Math.max(0,AGG.arrived-AGG.instock)),
+  var monthSo=currentMonthRetail(),ibdCount=activeIbdCount();
+  var vals={po:fmt(AGG.po),transit:fmt(AGG.sailed),atport:fmt(Math.max(0,AGG.sailed-AGG.instock)),
     central:fmt(AGG.instock),opening:fmt(opAll),available:fmt(opWh+AGG.instock),wholesale:fmt(AGG.wholesale),dealerstock:fmt(dealerStock()),alloc:fmt(al),retail:fmt(rt),
+    ibdso:fmt(monthSo),storeeff:ibdCount>0?fmt(Math.round(monthSo/ibdCount*100)/100):"—",
     daily:fmt(Math.round(dailyAvg()*10)/10),rate:(avail>0?Math.round(AGG.wholesale/avail*100):0)+"%",
     sell:(sellDen>0?Math.round(rt/sellDen*100):0)+"%",over:fmt(over)};
   $("#kpis").querySelectorAll(".kpi").forEach(function(c){c.querySelector(".vl").textContent=vals[c.dataset.code]||"0";});
@@ -1571,6 +1648,19 @@ function renderKpis(){
   $("#mUpd").textContent=state.updated||"-";
   $("#mSync").textContent=state.sync||"-";
 }
+function currentMonthPrefix(){return today().slice(0,7);}
+function currentMonthRetail(){
+  var prefix=currentMonthPrefix(),s=0;
+  state.daily.forEach(function(d){if(String(d.date||"").indexOf(prefix)===0)s+=n(d.qty);});
+  return s;
+}
+function activeIbdCount(){
+  // IBD 数量按有效渠道档案计数；若存在期初经销商库存，也纳入有效 IBD 口径。
+  var ids={};
+  state.dealers.forEach(function(d){if(d&&d.id)ids[d.id]=true;});
+  state.opening.forEach(function(o){if((o.locType||"warehouse")==="dealer"&&o.locId)ids[o.locId]=true;});
+  return Object.keys(ids).length;
+}
 function dailyAvg(){
   var from=shiftDay(today(),-state.win+1),s=0;
   state.daily.forEach(function(d){if(d.date>=from)s+=n(d.qty);});
@@ -1581,8 +1671,7 @@ function renderPipe(){
   var box=$("#pipe");box.innerHTML="";
   var AGG=totals();
   var cum=SUP_K.map(function(k){return AGG[k];});
-  var seg=[Math.max(0,AGG.po-AGG.loaded),Math.max(0,AGG.loaded-AGG.sailed),Math.max(0,AGG.sailed-AGG.arrived),
-    Math.max(0,AGG.arrived-AGG.customs),Math.max(0,AGG.customs-AGG.instock),Math.max(0,AGG.instock-AGG.wholesale),
+  var seg=[Math.max(0,AGG.po-AGG.sailed),0,0,Math.max(0,AGG.sailed-AGG.instock),0,Math.max(0,AGG.instock-AGG.wholesale),
     Math.max(0,AGG.wholesale-allocTotal(null))];
   var vals=state.caliber==="cum"?cum:seg,names=state.caliber==="cum"?SUPN():SEGN();
   var max=Math.max.apply(null,vals)||1;
@@ -4381,6 +4470,7 @@ function setMode(m){
   applyLang();
   renderAll();
   /* 日均零售按当前日期窗口自动刷新；切回页面时也立即重算 */
+  // 数据导入、云端同步或切换标签后都会调用 renderAll；页面可见时每分钟自动刷新当月 IBD SO 与平均店效。
   setInterval(function(){if(document.visibilityState==="visible")renderKpis();},60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden){renderKpis();preloadOcr();}});
   if($("#imBox").value.trim())buildPreview();
