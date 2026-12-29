@@ -4468,13 +4468,20 @@ window.PSI = window.PSI || {};
     try { W.localStorage.setItem(lsKey(kind), JSON.stringify(arr)); } catch (e) {}
   }
 
+  function uuidV4() {
+    if (W.crypto && typeof W.crypto.randomUUID === 'function') return W.crypto.randomUUID();
+    var b = new Uint8Array(16);
+    if (W.crypto && W.crypto.getRandomValues) W.crypto.getRandomValues(b);
+    else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }
+
   function genId() {
-    // 云端 import_batches.id 是 uuid；本地演示仍保留可读的 b 前缀。
-    if (!isMock() && sb() && cid()) {
-      try {
-        if (W.crypto && typeof W.crypto.randomUUID === 'function') return W.crypto.randomUUID();
-      } catch (e) {}
-    }
+    // 云端 import_batches.id 是 uuid；即使 cid/sb 暂时不可用，也必须生成合法 UUID。
+    if (!isMock()) return uuidV4();
     return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
   }
 
