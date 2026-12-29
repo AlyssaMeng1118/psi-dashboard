@@ -353,6 +353,7 @@ window.PSI_CONFIG = {
 
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" onerror="window.__sbCdnFailed=true"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -746,7 +747,7 @@ zh:{
    toclear:"待清关入库",clearing:"清关中",nosale:"已分未零售",low:"库存偏低",ok:"正常推进"},
  risk:{safe:"安全",watch:"需改善",high:"库存高风险"},
  kpi:[["📦","总PO数量","客户已下单","c-amber","po"],["🚢","在途量","已开船未到港","c-blue","transit"],
-   ["🛃","清关","到港未入库 · 含清关在途","c-amber","atport"],["📥","已入库","累计入库数量","c-green","central"],
+   ["🛃","清关","到港未入库 · 含清关在途","c-amber","atport"],["📥","已入库","本期累计入库数量（不含期初）","c-green","central"],["🏗️","期初库存","中央仓/经销商/门店初始余额","c-blue","opening"],["📦","可用库存","期初库存 + 本期入库","c-teal","available"],
    ["📤","Sale Through","批发出货合计","c-red","wholesale"],["🏪","IBD库存","IBD 渠道库存合计","c-amber","dealerstock"],
    ["💰","Sale Out","EBD 零售合计","c-purple","retail"],
    ["📈","日均零售","近 N 天 EBD 平均 · 自动刷新","c-green","daily"],["✅","分销完成率","已批发 ÷ 累计入库","c-blue","rate"],
@@ -831,7 +832,7 @@ en:{
    transit:"In transit",toclear:"Awaiting receipt",clearing:"In customs",nosale:"No sell-out yet",low:"Low stock",ok:"On track"},
  risk:{safe:"Safe",watch:"Needs attention",high:"High risk"},
  kpi:[["📦","Total PO","Ordered by agent","c-amber","po"],["🚢","In transit","Departed, not arrived","c-blue","transit"],
-   ["🛃","Customs","Arrived, not inbound · incl. clearance","c-amber","atport"],["📥","Inbound","Cumulative goods received","c-green","central"],
+   ["🛃","Customs","Arrived, not inbound · incl. clearance","c-amber","atport"],["📥","Inbound","Period receipts, excluding opening","c-green","central"],["🏗️","Opening stock","Initial balance: central/dealer/branch","c-blue","opening"],["📦","Available stock","Opening + period inbound","c-teal","available"],
    ["📤","Sale Through","Wholesale shipments total","c-red","wholesale"],["🏪","IBD Stock","IBD channel inventory total","c-amber","dealerstock"],
    ["💰","Sale Out","EBD retail total","c-purple","retail"],
    ["📈","Daily Retail","EBD avg. last N days · auto refresh","c-green","daily"],["✅","Distribution Rate","Wholesale / cumulative inbound","c-blue","rate"],
@@ -917,7 +918,7 @@ my:{
    transit:"ပင်လယ်ပြည်တွင်း",toclear:"လက်ခံရန်ကျန်",clearing:"အကောက်ခွန်စစ်ဆေးနေ",nosale:"ဆိုင်မရောင်းသေး",low:"လက်ကျန်နည်း",ok:"ပုံမှန်"},
  risk:{safe:"လုံခြုံ",watch:"ပြင်ဆင်ရန်",high:"အန္တရာယ်မြင့်"},
  kpi:[["📦","စုစုပေါင်း PO","ဖောက်သည်မှာယူပြီး","c-amber","po"],["🚢","သယ်ယူနေ","သင်္ဘောထွက်ပြီး မရောက်သေး","c-blue","transit"],
-   ["🛃","အကောက်ခွန်","ဆိပ်ကမ်းရောက်ပြီး မဝင်သေး · အကောက်ခွန် ဆောင်ဆဲ","c-amber","atport"],["📥","လက်ခံရရှိပြီး","စုစုပေါင်း လက်ခံရရှိမှု","c-green","central"],
+   ["🛃","အကောက်ခွန်","ဆိပ်ကမ်းရောက်ပြီး မဝင်သေး · အကောက်ခွန် ဆောင်ဆဲ","c-amber","atport"],["📥","လက်ခံရရှိပြီး","ကာလအတွင်း လက်ခံရရှိမှု (အဖွင့်မပါ)","c-green","central"],["🏗️","အဖွင့်စတော့","ဗဟို/အေးဂျင့်/ဆိုင် အစောပိုင်းလက်ကျန်","c-blue","opening"],["📦","ရရှိနိုင်စတော့","အဖွင့် + ကာလလက်ခံရရှိမှု","c-teal","available"],
    ["📤","Sale Through","လက်ကားထွက် စုစုပေါင်း","c-red","wholesale"],["🏪","IBD စတော့","IBD ချန်နယ်စတော့ စုစုပေါင်း","c-amber","dealerstock"],
    ["💰","Sale Out","EBD လက်လီ စုစုပေါင်း","c-purple","retail"],
    ["📈","နေ့စဉ်လက်လီ","N ရက် EBD ပျမ်းမျှ · အလိုအလျောက်","c-green","daily"],["✅","ဖြန့်ဝေနှုန်း","လက်ကားရောင်းချပြီး ÷ စုစုပေါင်းလက်ခံရရှိ","c-blue","rate"],
@@ -1349,7 +1350,16 @@ function branchRetailWin(sku,st,win){
 function allocTotal(sku){var s=0;state.smove.forEach(function(m){if(!sku||m.sku===sku)s+=n(m.alloc);});return s;}
 function branchStock(sku){var s=0;state.smove.forEach(function(m){if(!sku||m.sku===sku)s+=n(m.stock);});return s;}
 function cstockOf(r){return n(r.instock)-n(r.wholesale)-allocTotal(r.id);}
-function dealerStock(){var s=0;state.dealers.forEach(function(d){s+=n(d.stock);});return s;}
+function dealerStock(){
+  var s=0;
+  state.dealers.forEach(function(d){s+=n(d.stock);});
+  // 经销商期初库存属于 IBD 渠道库存；若经销商表已手工填写当前库存，避免重复计入。
+  var manualDealerStock=state.dealers.some(function(d){return n(d.stock)>0;});
+  if(!manualDealerStock){
+    state.opening.forEach(function(o){if((o.locType||"warehouse")==="dealer")s+=n(o.qty);});
+  }
+  return s;
+}
 function stageCode(r){
   var cs=cstockOf(r),al=allocTotal(r.id),rt=retailTotal(r.id);
   if(n(r.wholesale)>n(r.instock))return "mismatch";
@@ -1545,13 +1555,16 @@ function renderKpis(){
   state.rows.forEach(function(r){rt+=retailTotal(r.id);al+=allocTotal(r.id);
     var c=stageCode(r);if(c==="late"||c==="mismatch"||c==="negative")over++;});
   // 期初库存作为初始余额进入分母：期初仓+累计入库、期初门店+累计配货；期初为 0 时与原口径一致
-  var opWh=opTypeTotal("warehouse"),opStore=opTypeTotal("store");
+  var opWh=opTypeTotal("warehouse"),opStore=opTypeTotal("store"),opDealer=opTypeTotal("dealer"),opAll=opWh+opDealer+opStore;
   var avail=AGG.instock+opWh,sellDen=al+opStore;
   var vals={po:fmt(AGG.po),transit:fmt(Math.max(0,AGG.sailed-AGG.arrived)),atport:fmt(Math.max(0,AGG.arrived-AGG.instock)),
-    central:fmt(AGG.instock),wholesale:fmt(AGG.wholesale),dealerstock:fmt(dealerStock()),alloc:fmt(al),retail:fmt(rt),
+    central:fmt(AGG.instock),opening:fmt(opAll),available:fmt(opWh+AGG.instock),wholesale:fmt(AGG.wholesale),dealerstock:fmt(dealerStock()),alloc:fmt(al),retail:fmt(rt),
     daily:fmt(Math.round(dailyAvg()*10)/10),rate:(avail>0?Math.round(AGG.wholesale/avail*100):0)+"%",
     sell:(sellDen>0?Math.round(rt/sellDen*100):0)+"%",over:fmt(over)};
   $("#kpis").querySelectorAll(".kpi").forEach(function(c){c.querySelector(".vl").textContent=vals[c.dataset.code]||"0";});
+  if(window.__PSI_DEBUG__){
+    console.log("PSI_KPI_DEBUG",{rows:state.rows.length,po:AGG.po,raw:state.rows.map(function(r){return {sku:r.sku,pi:r.pi,po:r.po,loaded:r.loaded};})});
+  }
   $("#mSku").textContent=String(state.rows.length);
   $("#mDealer").textContent=String(state.dealers.length);
   $("#mStore").textContent=String(state.stores.length);
@@ -1592,7 +1605,9 @@ function chRow(lb,vl){var d=ce("div","chrow");var a=ce("span");a.textContent=lb;
 function renderChannels(){
   var AGG=totals(),box=$("#wsSum");box.innerHTML="";
   var inb=0,stk=0,pv={};
+  var manualDealerStock=state.dealers.some(function(d){return n(d.stock)>0;});
   state.dealers.forEach(function(d){inb+=n(d.inbound);stk+=n(d.stock);var k=d.stateCode||"NA";pv[k]=(pv[k]||0)+1;});
+  if(!manualDealerStock)state.opening.forEach(function(o){if((o.locType||"warehouse")==="dealer")stk+=n(o.qty);});
   box.appendChild(chRow(TH("nm"),String(state.dealers.length)));
   box.appendChild(chRow(T("provT"),String(Object.keys(pv).length)));
   box.appendChild(chRow("Σ "+TH("inb"),fmt(inb)));
@@ -3317,6 +3332,8 @@ async function applyImport(){
   try{
     var counts=mutateImportRows(mode,valid);
     state.updated=today();
+    // 先保存本地 state，再创建批次/同步云端，避免云端写入成功但页面仍停留在旧内存数据。
+    if(typeof save==="function") save();
     batch=await window.__psiBatches().createBatch(mode,fname,{source:"manual_import",add:counts.add,upd:counts.upd});
     await __psiDb().flush();
     var after=__psiDb().snapshot();
@@ -3588,13 +3605,20 @@ function opNormDate(v){
   var d=toDate(v);
   return d||today();
 }
+function opQtyNumber(v){
+  if(typeof v==="number")return Number.isFinite(v)?v:NaN;
+  var s=String(v==null?"":v).trim().replace(/[,，\s]/g,"").replace(/[台个辆]/g,"");
+  if(s==="")return NaN;
+  var m=s.match(/-?\d+(?:\.\d+)?/);
+  return m?parseFloat(m[0]):NaN;
+}
 /* 校验并规范化一行；返回 {ok,errors,row} */
 function validateOpDraft(d){
   var errors=[];
   var sku=String(d.sku==null?"":d.sku).trim();
   if(!sku)errors.push(T("opSkuRequired"));
-  var qty=n(d.qty);
-  if(!(Number.isFinite(Number(d.qty))&&Number(d.qty)>=0))errors.push(T("opQtyInvalid"));
+  var qty=opQtyNumber(d.qty);
+  if(!(Number.isFinite(qty)&&qty>=0))errors.push(T("opQtyInvalid"));
   var date=opNormDate(d.opDate);
   if(!date)errors.push(T("opDateRequired"));
   var type=d.locType||"warehouse";
@@ -3661,6 +3685,7 @@ function renderOpBalance(){
   tb.innerHTML=list.map(function(m){
     var central=m.wh+m.inbound-m.ws-m.alloc;
     var store=m.store+m.alloc-m.retail;
+    // 经销商期初也应计入渠道库存；中央仓理论余额只使用中央仓期初。
     return '<tr><td>'+escHtml(m.sku)+'</td>'
       +'<td class="num">'+fmt(m.open)+'</td>'
       +'<td class="num">'+fmt(m.inbound)+'</td>'
@@ -3701,11 +3726,25 @@ async function opCommit(label,mutate,entity,entityId,auditAction,auditPayload,to
   }finally{imApplying=false;}
 }
 async function deleteOpening(id){
+  if(imApplying)return;
+  var row=state.opening.find(function(x){return x.id===id;});
+  if(!row)return;
   if(!window.confirm(T("opDelConfirm")))return;
-  await opCommit(T("opDel"),function(){
-    var i=state.opening.findIndex(function(x){return x.id===id;});
-    if(i>=0)state.opening.splice(i,1);
-  },"opening",id,"opening_delete",{id:id},"delCommitted");
+  // 先从当前界面移除，避免云端回拉/重复点击造成“点很多次才消失”。
+  var idx=state.opening.findIndex(function(x){return x.id===id;});
+  if(idx>=0)state.opening.splice(idx,1);
+  renderOpening();
+  try{
+    await opCommit(T("opDel"),function(){
+      var i=state.opening.findIndex(function(x){return x.id===id;});
+      if(i>=0)state.opening.splice(i,1);
+    },"opening",id,"opening_delete",{id:id,sku:row.sku,qty:row.qty},"delCommitted");
+  }catch(e){
+    // 提交失败时恢复该行，避免界面已删但云端仍在。
+    if(!state.opening.some(function(x){return x.id===id;}))state.opening.push(row);
+    renderOpening();
+    throw e;
+  }
 }
 /* ---------- 单条新增/编辑弹窗 ---------- */
 function openOpEdit(id){
@@ -3848,6 +3887,7 @@ function renderOpPreview(drafts,source){
   var valid=drafts.filter(function(d){return d._ok;});
   var invalid=drafts.filter(function(d){return !d._ok;});
   var dup=drafts.filter(function(d){return d._dup;}).length;
+  console.log("OPENING_PREVIEW",{total:drafts.length,valid:valid.length,invalid:invalid.length,duplicate:dup,rows:drafts});
   var head='<div class="op-stat"><span class="ok">'+escHtml(TT("opValid",{n:valid.length}))+'</span> · <span class="bad">'+escHtml(TT("opInvalid",{n:invalid.length}))+'</span>'
     +(dup?' · <span style="color:#b45309">'+escHtml(TT("opDup",{n:dup}))+'</span>':"")+'</div>'
     +'<div class="hint" style="margin-bottom:8px">'+escHtml(T("opPreviewHint"))+'</div>';
@@ -3953,16 +3993,35 @@ function bindOpeningUI(){
   var fi=$("#opFile");
   if(fi&&!fi.__bound){fi.__bound=true;fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
-    if(/\.xlsx?$/i.test(f.name)){
-      toast(LANG==="zh"?"Excel 请先另存为 CSV，或直接复制表格粘贴；当前不解析二进制 xlsx。":(LANG==="my"?"Excel ကို CSV အဖြစ်သိမ်းပါ သို့မဟုတ် ကူးထည့်ပါ။":"Please save Excel as CSV or paste the table; binary xlsx is not parsed here."));
-      fi.value="";return;
-    }
     var fr=new FileReader();
     fr.onload=function(){
-      var text=decodeTextBuffer(fr.result);
-      var res=parseOpText(text);
-      if(res.fatal){toast(res.fatal==="header"?(LANG==="zh"?"未识别到 SKU/数量列。":"SKU/qty columns not found."):T("opNoData"));return;}
-      openOpPreview(res.rows,"file");
+      var text="";
+      try{
+        if(/\.xlsx?$/i.test(f.name)){
+          if(typeof XLSX==="undefined")throw new Error("XLSX_LIB_MISSING");
+          var wb=XLSX.read(fr.result,{type:"array",cellDates:true});
+          var parts=[];
+          wb.SheetNames.forEach(function(sn){
+            var ws=wb.Sheets[sn];
+            if(!ws)return;
+            var csv=XLSX.utils.sheet_to_csv(ws,{blankrows:false,defval:""});
+            if(csv&&csv.trim())parts.push(csv);
+          });
+          text=parts.join("\n");
+        }else{
+          text=decodeTextBuffer(fr.result);
+        }
+        var res=parseOpText(text);
+        if(res.fatal){toast(res.fatal==="header"?(LANG==="zh"?"未识别到 SKU/数量列。":"SKU/qty columns not found."):T("opNoData"));return;}
+        openOpPreview(res.rows,"file");
+      }catch(err){
+        console.error("opening file parse failed",err);
+        if(String(err&&err.message)==="XLSX_LIB_MISSING"){
+          toast(LANG==="zh"?"Excel 解析组件未加载，请改用 CSV 或直接复制表格粘贴。":(LANG==="my"?"Excel parser မရနိုင်ပါ။ CSV သို့မဟုတ် ကူးထည့်နည်းသုံးပါ။":"Excel parser unavailable. Use CSV or paste the table."));
+        }else{
+          toast((LANG==="zh"?"文件解析失败：":"File parse failed: ")+(err&&err.message||err));
+        }
+      }
     };
     fr.readAsArrayBuffer(f);
     fi.value="";
