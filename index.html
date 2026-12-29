@@ -1106,7 +1106,10 @@ var OPEN_I18N={
 var LANG="zh";
 function T(k){var d=DICT[LANG];return (d&&d[k]!==undefined)?d[k]:DICT.zh[k];}
 function TT(k,m){
-  var s=(DICT[LANG]&&DICT[LANG][k])||(DICT[LANG]&&DICT[LANG].t&&DICT[LANG].t[k])||DICT.zh[k]||(DICT.zh.t&&DICT.zh.t[k])||k;
+  var s="";
+  try{
+    s=(DICT[LANG]&&DICT[LANG][k])||(DICT[LANG]&&DICT[LANG].t&&DICT[LANG].t[k])||DICT.zh[k]||(DICT.zh.t&&DICT.zh.t[k])||k;
+  }catch(e){s=k;}
   return String(s).replace(/\{(\w+)\}/g,function(_,x){return (m&&m[x]!==undefined)?m[x]:"";});
 }
 function ST(c){return (DICT[LANG].st&&DICT[LANG].st[c])||DICT.zh.st[c]||c;}
@@ -1215,6 +1218,25 @@ function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)
 function stamp(){var d=new Date();return today()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
 function shiftDay(a,b){var d=new Date(a+"T00:00:00");d.setDate(d.getDate()+b);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 function dDiff(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000);}
+function __psiBatches(){
+  if(!window.PSI) window.PSI={};
+  if(!window.PSI.batches) {
+    // 不再让导入流程直接崩在 undefined 上；把当前模块状态显示出来。
+    var state={
+      hasPSI:!!window.PSI,
+      keys:Object.keys(window.PSI||{}),
+      hasBatchApi:!!window.PSI.__batchApi,
+      scriptCount:document.scripts.length,
+      href:location.href,
+      time:new Date().toISOString()
+    };
+    console.error("BATCH_MODULE_MISSING",state);
+    var e=new Error("批次模块未加载。请把本提示截图发我；诊断："+JSON.stringify(state));
+    e.code="BATCH_MODULE_MISSING";
+    throw e;
+  }
+  return window.PSI.batches;
+}
 function toast(m){var e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast._i);toast._i=setTimeout(function(){e.classList.remove("on")},2800);}
 function newRow(){var r={id:uid("s"),sku:"",pi:"",blNo:"",lineNo:"",ctr:"",vessel:"",voyage:"",etd:"",eta:"",note:"",src:"manual",syncAt:"",updated:today(),docs:[]};
   SUP_K.forEach(function(k){r[k]=0;});return r;}
@@ -3287,15 +3309,15 @@ async function applyImport(){
   try{
     var counts=mutateImportRows(mode,valid);
     state.updated=today();
-    batch=await PSI.batches.createBatch(mode,fname,{source:"manual_import",add:counts.add,upd:counts.upd});
+    batch=await window.__psiBatches().createBatch(mode,fname,{source:"manual_import",add:counts.add,upd:counts.upd});
     await PSI.db.flush();
     var after=PSI.db.snapshot();
     var items=PSI.db.diff(before,after);
-    await PSI.batches.finalizeBatch(batch.id,items,{
+    await window.__psiBatches().finalizeBatch(batch.id,items,{
       total:valid.length,ok:counts.add+counts.upd,failed:0,
       summary:{add:counts.add,upd:counts.upd,changed:items.length}
     });
-    await PSI.batches.audit("import_commit","import_batch",batch.id,
+    await window.__psiBatches().audit("import_commit","import_batch",batch.id,
       {mode:mode,filename:fname,add:counts.add,upd:counts.upd,items:items.length},batch.id);
     pendImp=null;
     $("#imPv").className="pv";$("#imPv").innerHTML="";$("#btnImApply").disabled=true;
@@ -3303,7 +3325,7 @@ async function applyImport(){
     toast(TT("importCommitted",{n:items.length||(counts.add+counts.upd)}));
   }catch(err){
     console.error("applyImport failed",err);
-    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:valid.length,ok:0,failed:valid.length,summary:{error:String(err&&err.message||err)}});}catch(_){}}
+    if(batch){try{await window.__psiBatches().finalizeBatch(batch.id,[],{total:valid.length,ok:0,failed:valid.length,summary:{error:String(err&&err.message||err)}});}catch(_){}}
     toast(TT("importFail",{m:err&&err.message||err}));
   }finally{imApplying=false;}
 }
@@ -3317,19 +3339,19 @@ async function commitDeletion(label,removeFn,entity,entityId){
     state.updated=today();
     var after=PSI.db.snapshot();
     var items=PSI.db.diff(before,after);
-    batch=await PSI.batches.createBatch("delete",label,{entity:entity,entityId:entityId,deleted:items.length});
+    batch=await window.__psiBatches().createBatch("delete",label,{entity:entity,entityId:entityId,deleted:items.length});
     await PSI.db.flush();
-    await PSI.batches.finalizeBatch(batch.id,items,{
+    await window.__psiBatches().finalizeBatch(batch.id,items,{
       total:items.length,ok:items.length,failed:0,
       summary:{entity:entity,entityId:entityId,deleted:items.length}
     });
-    await PSI.batches.audit("row_delete",entity,entityId,
+    await window.__psiBatches().audit("row_delete",entity,entityId,
       {items:items.length,label:label},batch.id);
     renderAll();loadBatches();
     toast(TT("delCommitted",{n:items.length}));
   }catch(err){
     console.error("commitDeletion failed",err);
-    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:String(err&&err.message||err)}});}catch(_){}}
+    if(batch){try{await window.__psiBatches().finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:String(err&&err.message||err)}});}catch(_){}}
     toast(TT("importFail",{m:err&&err.message||err}));
   }finally{imApplying=false;}
 }
@@ -3413,9 +3435,9 @@ function renderAudit(logs){
 async function loadBatches(){
   if(!window.PSI||!PSI.batches)return;
   try{
-    var list=await PSI.batches.listBatches(50);
+    var list=await window.__psiBatches().listBatches(50);
     renderBatches(list);
-    var logs=await PSI.batches.listAudit(50);
+    var logs=await window.__psiBatches().listAudit(50);
     renderAudit(logs);
   }catch(e){console.warn("loadBatches failed",e);}
 }
@@ -3647,17 +3669,17 @@ async function opCommit(label,mutate,entity,entityId,auditAction,auditPayload,to
   imApplying=true;
   var before=PSI.db.snapshot(),batch=null;
   try{
-    batch=await PSI.batches.createBatch("opening",label,{entity:entity,entityId:entityId});
+    batch=await window.__psiBatches().createBatch("opening",label,{entity:entity,entityId:entityId});
     mutate(batch.id);
     state.updated=today();
     var after=PSI.db.snapshot();
     var items=PSI.db.diff(before,after);
     await PSI.db.flush();
-    await PSI.batches.finalizeBatch(batch.id,items,{
+    await window.__psiBatches().finalizeBatch(batch.id,items,{
       total:items.length,ok:items.length,failed:0,
       summary:{entity:entity,entityId:entityId,changed:items.length}
     });
-    await PSI.batches.audit(auditAction,entity,entityId,auditPayload,batch.id);
+    await window.__psiBatches().audit(auditAction,entity,entityId,auditPayload,batch.id);
     renderAll();loadBatches();
     toast(TT(toastKey||"opImported",{n:items.length}));
   }catch(err){
@@ -3665,8 +3687,9 @@ async function opCommit(label,mutate,entity,entityId,auditAction,auditPayload,to
     var detail=err&&(err.message||err.code||String(err));
     if(err&&err.details)detail+=" | "+err.details;
     if(err&&err.hint)detail+=" | "+err.hint;
-    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:detail}});}catch(_){}}
-    toast(TT("importFail",{m:detail}));
+    if(batch){try{await window.__psiBatches().finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:detail}});}catch(_){}}
+    console.log("OPENING_ERROR_RAW", err, detail);
+    toast("期初库存写入失败：" + detail);
   }finally{imApplying=false;}
 }
 async function deleteOpening(id){
@@ -4296,6 +4319,25 @@ function setMode(m){
   if($("#imBox").value.trim())buildPreview();
   showTab(state.tab||"overview");
   setTimeout(preloadOcr,4000);
+setTimeout(function(){
+  try{
+    var info={
+      version:"batch-fix-20261228-2",
+      hasPSI:!!window.PSI,
+      keys:window.PSI?Object.keys(window.PSI):[],
+      batches:!!(window.PSI&&window.PSI.batches),
+      batchApi:!!(window.PSI&&window.PSI.__batchApi),
+      href:location.href
+    };
+    console.log("PSI_DIAG",info);
+    if(!window.PSI||!window.PSI.batches){
+      var d=document.createElement("div");
+      d.style.cssText="position:fixed;left:12px;bottom:12px;z-index:999999;max-width:92vw;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:8px;font:12px system-ui;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.3)";
+      d.textContent="模块诊断："+JSON.stringify(info);
+      document.body.appendChild(d);
+    }
+  }catch(e){console.error(e);}
+},1500);
 })();
 </script>
   <script>
@@ -4606,7 +4648,9 @@ function setMode(m){
     listAudit: listAudit
   };
 
-  if (W.PSI) W.PSI.batches = api;
+  W.PSI = W.PSI || {};
+  W.PSI.batches = api;
+  W.PSI.__batchApi = api;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
@@ -4968,7 +5012,7 @@ function setMode(m){
   }
   async function rollbackBatch(batchId, note) {
     if (!window.PSI || !window.PSI.batches) throw new Error('batch module unavailable');
-    var list = await window.PSI.batches.listBatches(200);
+    var list = await window.__psiBatches().listBatches(200);
     var batch = list.find(function (b) { return b.id === batchId; });
     if (!batch) throw new Error('batch not found');
     var items = (batch.items && batch.items.length)
@@ -5024,7 +5068,7 @@ function setMode(m){
     if (window.state) window.state.updated = new Date().toISOString();
     await flushNow();
     await window.PSI.batches.markRolledBack(batchId, note || '');
-    await window.PSI.batches.audit('batch_rollback', 'import_batch', batchId, {
+    await window.__psiBatches().audit('batch_rollback', 'import_batch', batchId, {
       done: done, skipped: skipped, conflicts: conflicts.length, note: note || ''
     }, batchId);
     return { done: done, skipped: skipped, conflicts: conflicts };
@@ -5698,7 +5742,8 @@ function setMode(m){
   }
 
   // 暴露调试接口
-  window.PSI = {
+  var __existingBatches = window.PSI && window.PSI.batches;
+  window.PSI = Object.assign(window.PSI || {}, {
     mode: MODE,
     login: loginWith,
     logout: logout,
@@ -5724,7 +5769,8 @@ function setMode(m){
       bizEqual: bizEqual,
       extOf: extOf
     }
-  };
+  });
+  if (__existingBatches) window.PSI.batches = __existingBatches;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
