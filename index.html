@@ -60,12 +60,10 @@ section.tab.on{display:block;animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 /* SECTION: kpi */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:11px;margin-top:14px}
-.kpi-group{margin-top:16px}
-.kpi-group:first-child{margin-top:0}
-.kpi-group-title{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-size:14px;font-weight:800;color:#1f2937}
-.kpi-group-title::before{content:"";width:4px;height:18px;border-radius:999px;background:#ff6900}
-.kpi-group-title .grp-note{font-size:12px;font-weight:600;color:#6b7280}
-.kpi-group .kpis{margin-top:0}
+.kpi-row-title{grid-column:1/-1;font-size:14px;font-weight:800;color:#1f2937;margin:8px 0 -2px;display:flex;align-items:center;gap:8px}
+.kpi-row-title:before{content:"";width:4px;height:16px;border-radius:999px;background:#ff6900}
+.kpi-row-title small{font-weight:500;color:#64748b;font-size:12px}
+
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:var(--sh1);min-width:0;position:relative;overflow:hidden}
 .kpi:hover{box-shadow:var(--sh)}
 .kpi .ic{font-size:15px;line-height:1}
@@ -314,6 +312,10 @@ body.view .ci,body.view .ct,body.view .cd,body.view #clientName{border-color:tra
 .op-sum{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
 .op-sum .chip{background:var(--panel2,#f5f7fa);border:1px solid var(--line,#e3e8ef);border-radius:10px;padding:8px 12px;font-size:13px}
 .op-sum .chip b{font-size:16px;margin-left:6px}
+.op-sum .chip-avail{background:#fff7ed;border-color:#fed7aa}.op-sum .chip-avail b{color:#ea580c}
+.op-sum .chip-st{background:#f0fdf4;border-color:#bbf7d0}.op-sum .chip-st b{color:#15803d}
+.op-sum .chip-so{background:#faf5ff;border-color:#e9d5ff}.op-sum .chip-so b{color:#7e22ce}
+
 #opTable input,#opTable select{width:100%;min-width:70px;padding:5px 7px;border:1px solid var(--line,#d7dde6);border-radius:7px;background:#fff}
 #opTable td .row-actions{display:flex;gap:6px}
 .op-modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:1200;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
@@ -340,26 +342,8 @@ body.view .ci,body.view .ct,body.view .cd,body.view #clientName{border-color:tra
 .op-batch-tag{font-size:11px;color:#64748b}
 @media(max-width:720px){.op-form-grid{grid-template-columns:1fr}}
 </style>
-  <script>
-/* === 内联：config.js（公开配置，仅 anon key） === */
-/**
- * PSI 看板生产配置（已连接真实 Supabase 项目）。
- *
- * 安全说明：
- *   - 本文件是浏览器端公开配置，只能放 publishable / anon key。
- *   - 严禁把 service_role key、数据库密码、用户登录密码写进本文件或任何前端文件。
- *   - 数据隔离由 Supabase RLS 策略在服务端强制，前端无法绕过。
- */
-window.PSI_CONFIG = {
-  mode: 'supabase',
-
-  supabaseUrl: 'https://bltritaxsgaexvbtsiuq.supabase.co',
-  supabaseAnonKey: 'sb_publishable_OFM4UsfQI-y53jQC7MaV0Q_okPPtvc3'
-};
-
-</script>
+  <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" onerror="window.__sbCdnFailed=true"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -752,30 +736,13 @@ zh:{
  st:{mismatch:"数据异常",negative:"库存为负",late:"ETA逾期",await:"待录入",toprod:"待装柜",tosail:"待开船",transit:"海上在途",
    toclear:"待清关入库",clearing:"清关中",nosale:"已分未零售",low:"库存偏低",ok:"正常推进"},
  risk:{safe:"安全",watch:"需改善",high:"库存高风险"},
- kpiGroups:[
-   {title:"国代口径 · AIMA MYA EBD",items:[
-     ["📦","总PO数量","客户已下单","c-amber","po"],
-     ["🚢","在途量","已开船（有提单）","c-blue","transit"],
-     ["🛃","清关/在途待入库","已开船 − 已入库","c-amber","atport"],
-     ["📥","已入库","本期累计入库（不含期初）","c-green","central"],
-     ["📤","Sale Through","AIMA MYA EBD · 批发出货合计","c-red","wholesale"],
-     ["💰","Sale Out","AIMA MYA EBD · 零售合计","c-purple","retail"],
-     ["📈","日均零售","AIMA MYA EBD · 近 N 天日均","c-green","daily"]
-   ]},
-   {title:"终端口径 · IBD",items:[
-     ["🏪","IBD库存","IBD 渠道库存合计","c-amber","dealerstock"],
-     ["💰","Sale Out","IBD SO · 零售合计","c-purple","ibdso"],
-     ["⚡","平均店效","当月 IBD 总 SO ÷ IBD 数量","c-teal","storeeff"]
-   ]}
- ],
- kpi:[["📦","总PO数量","客户已下单","c-amber","po"],["🚢","在途量","已开船（有提单）","c-blue","transit"],
-   ["🛃","清关/在途待入库","已开船 − 已入库","c-amber","atport"],["📥","已入库","本期累计入库（不含期初）","c-green","central"],
-   ["📤","Sale Through","AIMA MYA EBD · 批发出货合计","c-red","wholesale"],
-   ["💰","Sale Out","AIMA MYA EBD · 零售合计","c-purple","retail"],
-   ["📈","日均零售","AIMA MYA EBD · 近 N 天日均","c-green","daily"],
-   ["🏪","IBD库存","IBD 渠道库存合计","c-amber","dealerstock"],
-   ["💰","Sale Out","IBD SO · 零售合计","c-purple","ibdso"],
-   ["⚡","平均店效","当月 IBD 总 SO ÷ IBD 数量","c-teal","storeeff"]],
+ kpi:[["📦","总PO数量","客户已下单","c-amber","po"],["🚢","在途量","已开船、有提单","c-blue","transit"],
+   ["🛃","清关/在途待入库","已开船 − 已入库；小于 0 显示 0","c-amber","clearance"],["📥","已入库","累计入库数量（不含期初）","c-green","central"],
+   ["📤","Sale Through","批发出货合计","c-red","wholesale"],["💰","Sale Out","AIMA MYA EBD 零售合计","c-purple","retail"],
+   ["📈","日均零售","AIMA MYA EBD 近 N 天平均 · 自动刷新","c-green","daily"],
+   ["🏪","IBD库存","IBD 渠道库存合计","c-amber","dealerstock"],["💰","IBD SO","IBD 当月零售合计","c-purple","ibdso"],
+   ["📊","平均店效","当月 IBD 总 SO ÷ 有效经销商数量","c-blue","avgstore"]],
+ rowTitles:["国代口径 · AIMA MYA EBD","终端口径 · IBD"],
  th:{sku:["SKU/品名","ITEM"],pi:["PI号","PROFORMA"],bl:["提单号","B/L"],ctr:["柜号","CNTR"],vsl:["船名/航次","VESSEL"],
   po:["PO数量","ORDERED"],loaded:["已装柜","LOADED"],sailed:["已开船","DEPARTED"],arrived:["已到港","ARRIVED"],
   customs:["清关中","CUSTOMS"],instock:["已入库","IN BOUND"],wholesale:["已分销","SALE THROUGH"],cstock:["中央仓库存","INVENTORY"],
@@ -855,30 +822,13 @@ en:{
  st:{mismatch:"Qty mismatch",negative:"Negative stock",late:"ETA overdue",await:"Awaiting data",toprod:"Awaiting loading",tosail:"Awaiting departure",
    transit:"In transit",toclear:"Awaiting receipt",clearing:"In customs",nosale:"No sell-out yet",low:"Low stock",ok:"On track"},
  risk:{safe:"Safe",watch:"Needs attention",high:"High risk"},
- kpiGroups:[
-   {title:"Agent view · AIMA MYA EBD",items:[
-     ["📦","Total PO","Ordered by agent","c-amber","po"],
-     ["🚢","In transit","Shipped with B/L","c-blue","transit"],
-     ["🛃","Customs / Pending receipt","Shipped − inbound","c-amber","atport"],
-     ["📥","Inbound","Period receipts, excluding opening","c-green","central"],
-     ["📤","Sale Through","AIMA MYA EBD · wholesale total","c-red","wholesale"],
-     ["💰","Sale Out","AIMA MYA EBD · retail total","c-purple","retail"],
-     ["📈","Daily Retail","AIMA MYA EBD · last N days avg.","c-green","daily"]
-   ]},
-   {title:"Terminal view · IBD",items:[
-     ["🏪","IBD Stock","IBD channel inventory total","c-amber","dealerstock"],
-     ["💰","Sale Out","IBD SO · retail total","c-purple","ibdso"],
-     ["⚡","Avg. store productivity","Current-month IBD SO / IBD count","c-teal","storeeff"]
-   ]}
- ],
- kpi:[["📦","Total PO","Ordered by agent","c-amber","po"],["🚢","In transit","Shipped with B/L","c-blue","transit"],
-   ["🛃","Customs / Pending receipt","Shipped − inbound","c-amber","atport"],["📥","Inbound","Period receipts, excluding opening","c-green","central"],
-   ["📤","Sale Through","AIMA MYA EBD · wholesale total","c-red","wholesale"],
-   ["💰","Sale Out","AIMA MYA EBD · retail total","c-purple","retail"],
-   ["📈","Daily Retail","AIMA MYA EBD · last N days avg.","c-green","daily"],
-   ["🏪","IBD Stock","IBD channel inventory total","c-amber","dealerstock"],
-   ["💰","Sale Out","IBD SO · retail total","c-purple","ibdso"],
-   ["⚡","Avg. store productivity","Current-month IBD SO / IBD count","c-teal","storeeff"]],
+ kpi:[["📦","Total PO","Ordered by agent","c-amber","po"],["🚢","In Transit","Departed with B/L","c-blue","transit"],
+   ["🛃","Clearance / Pending Inbound","Departed − inbound; 0 if negative","c-amber","clearance"],["📥","Inbound","Cumulative inbound, excluding opening","c-green","central"],
+   ["📤","Sale Through","Wholesale shipments total","c-red","wholesale"],["💰","Sale Out","AIMA MYA EBD retail total","c-purple","retail"],
+   ["📈","Daily Retail","AIMA MYA EBD avg. last N days · auto refresh","c-green","daily"],
+   ["🏪","IBD Stock","IBD channel inventory total","c-amber","dealerstock"],["💰","IBD SO","Current-month IBD retail total","c-purple","ibdso"],
+   ["📊","Avg. Store Efficiency","Current-month IBD SO ÷ active dealers","c-blue","avgstore"]],
+ rowTitles:["Agent View · AIMA MYA EBD","Terminal View · IBD"],
  th:{sku:["SKU / Item",""],pi:["PI no.","PROFORMA"],bl:["B/L no.",""],ctr:["Container","CNTR"],vsl:["Vessel / Voyage",""],
   po:["PO qty","ORDERED"],loaded:["Loaded","LOADED"],sailed:["Departed","DEPARTED"],arrived:["Arrived","ARRIVED"],
   customs:["In customs","CLEARING"],instock:["In bound","RECEIVED"],wholesale:["Sale through","WHOLESALE"],cstock:["Inventory","CENTRAL"],
@@ -959,30 +909,13 @@ my:{
  st:{mismatch:"အရေအတွက် မကိုက်",negative:"လက်ကျန် အနှုတ်",late:"ETA နောက်ကျ",await:"ဒေတာစောင့်",toprod:"တင်ရန်ကျန်",tosail:"ထွက်ရန်ကျန်",
    transit:"ပင်လယ်ပြည်တွင်း",toclear:"လက်ခံရန်ကျန်",clearing:"အကောက်ခွန်စစ်ဆေးနေ",nosale:"ဆိုင်မရောင်းသေး",low:"လက်ကျန်နည်း",ok:"ပုံမှန်"},
  risk:{safe:"လုံခြုံ",watch:"ပြင်ဆင်ရန်",high:"အန္တရာယ်မြင့်"},
- kpiGroups:[
-   {title:"အေးဂျင့်အဆင့် · AIMA MYA EBD",items:[
-     ["📦","စုစုပေါင်း PO","ဖောက်သည်မှာယူပြီး","c-amber","po"],
-     ["🚢","သယ်ယူနေ","B/L ပါ ပို့ပြီး","c-blue","transit"],
-     ["🛃","အကောက်ခွန်/ဝင်ရောက်မှုစောင့်ဆိုင်း","ပို့ပြီး − ဂိုဒေါင်ဝင်","c-amber","atport"],
-     ["📥","လက်ခံရရှိပြီး","ကာလအတွင်း လက်ခံရရှိမှု (အဖွင့်မပါ)","c-green","central"],
-     ["📤","Sale Through","AIMA MYA EBD · လက်ကားထွက်","c-red","wholesale"],
-     ["💰","Sale Out","AIMA MYA EBD · လက်လီ","c-purple","retail"],
-     ["📈","နေ့စဉ်လက်လီ","AIMA MYA EBD · N ရက်ပျမ်းမျှ","c-green","daily"]
-   ]},
-   {title:"Terminal · IBD",items:[
-     ["🏪","IBD စတော့","IBD ချန်နယ်စတော့ စုစုပေါင်း","c-amber","dealerstock"],
-     ["💰","Sale Out","IBD SO · လက်လီ","c-purple","ibdso"],
-     ["⚡","ဆိုင်ပျမ်းမျှစွမ်းဆောင်ရည်","လက်ရှိလ IBD SO ÷ IBD အရေအတွက်","c-teal","storeeff"]
-   ]}
- ],
- kpi:[["📦","စုစုပေါင်း PO","ဖောက်သည်မှာယူပြီး","c-amber","po"],["🚢","သယ်ယူနေ","B/L ပါ ပို့ပြီး","c-blue","transit"],
-   ["🛃","အကောက်ခွန်/ဝင်ရောက်မှုစောင့်ဆိုင်း","ပို့ပြီး − ဂိုဒေါင်ဝင်","c-amber","atport"],["📥","လက်ခံရရှိပြီး","ကာလအတွင်း လက်ခံရရှိမှု (အဖွင့်မပါ)","c-green","central"],
-   ["📤","Sale Through","AIMA MYA EBD · လက်ကားထွက်","c-red","wholesale"],
-   ["💰","Sale Out","AIMA MYA EBD · လက်လီ","c-purple","retail"],
-   ["📈","နေ့စဉ်လက်လီ","AIMA MYA EBD · N ရက်ပျမ်းမျှ","c-green","daily"],
-   ["🏪","IBD စတော့","IBD ချန်နယ်စတော့ စုစုပေါင်း","c-amber","dealerstock"],
-   ["💰","Sale Out","IBD SO · လက်လီ","c-purple","ibdso"],
-   ["⚡","ဆိုင်ပျမ်းမျှစွမ်းဆောင်ရည်","လက်ရှိလ IBD SO ÷ IBD အရေအတွက်","c-teal","storeeff"]],
+ kpi:[["📦","စုစုပေါင်း PO","ဖောက်သည်မှာယူပြီး","c-amber","po"],["🚢","သယ်ယူနေ","B/L ရှိပြီး သင်္ဘောထွက်ပြီး","c-blue","transit"],
+   ["🛃","အကောက်ခွန်/ဝင်ရန်ကျန်","ထွက်ပြီး − ဝင်ပြီး; အနုတ်ဖြစ်လျှင် 0","c-amber","clearance"],["📥","လက်ခံရရှိပြီး","စုစုပေါင်းဝင်ရောက်မှု (အဖွင့်မပါ)","c-green","central"],
+   ["📤","Sale Through","လက်ကားထွက် စုစုပေါင်း","c-red","wholesale"],["💰","Sale Out","AIMA MYA EBD လက်လီ စုစုပေါင်း","c-purple","retail"],
+   ["📈","နေ့စဉ်လက်လီ","AIMA MYA EBD N ရက်ပျမ်းမျှ · အလိုအလျောက်","c-green","daily"],
+   ["🏪","IBD စတော့","IBD ချန်နယ်စတော့ စုစုပေါင်း","c-amber","dealerstock"],["💰","IBD SO","လက်ရှိလ IBD လက်လီ စုစုပေါင်း","c-purple","ibdso"],
+   ["📊","ဆိုင်ပျမ်းမျှစွမ်းဆောင်ရည်","လက်ရှိလ IBD SO ÷ တက်ကြွအေးဂျင့်အရေအတွက်","c-blue","avgstore"]],
+ rowTitles:["အေးဂျင့်အဆင့် · AIMA MYA EBD","Terminal အဆင့် · IBD"],
  th:{sku:["SKU / ကုန်ပစ္စည်း",""],pi:["PI အမှတ်",""],bl:["B/L အမှတ်",""],ctr:["ကွန်တိန်နာ",""],vsl:["သင်္ဘော / ခရီးစဉ်",""],
   po:["PO အရေအတွက်",""],loaded:["တင်ဆောင်ပြီး",""],sailed:["ထွက်ခွာပြီး",""],arrived:["ဆိပ်ကမ်းရောက်",""],
   customs:["အကောက်ခွန်",""],instock:["သိုလှောင်ရုံဝင်",""],wholesale:["လျှောက်လမ်းသို့",""],cstock:["အလယ်ရုံ လက်ကျန်",""],
@@ -1085,7 +1018,7 @@ var OPEN_I18N={
   opAdd:"手动新增",opImport:"导入 Excel/CSV",opPaste:"粘贴表格",opTpl:"下载模板",opRefresh:"刷新",
   opSku:"SKU/车型",opLocType:"位置类型",opLoc:"仓库/渠道/门店",opQty:"期初数量",opDate:"期初日期",opNote:"备注",opBatch:"批次",opAct:"操作",
   opWh:"中央仓",opDealer:"经销商",opStore:"门店",opCentral:"中央仓（默认）",
-  opSum:"期初合计",opWhSum:"中央仓期初",opDealerSum:"经销商期初",opStoreSum:"门店期初",
+  opSum:"期初合计",opWhSum:"中央仓期初",opDealerSum:"经销商期初",opStoreSum:"门店期初",opAvail:"可用库存",opST:"ST（Sale Through）",opSO:"SO（Sale Out）",
   opBalT:"库存平衡（期初 + 本期变动）",opBalD:"按 SKU 汇总的理论余额。中央仓=期初+入库-批发-配货；门店=期初+配货-零售。若你同时手工填写了当前库存，请勿把期初再加到该当前库存上，以免重复计算。",
   opBalSku:"SKU",opBalOpen:"期初",opBalIn:"累计入库",opBalWs:"批发",opBalAlloc:"配货",opBalRetail:"零售",opBalCentral:"中央仓理论余额",opBalStore:"门店理论余额",
   opEdit:"编辑",opDel:"删除",opSave:"保存",opCancel:"取消",opConfirm:"确认写入",
@@ -1109,7 +1042,7 @@ var OPEN_I18N={
   opAdd:"Add row",opImport:"Import Excel/CSV",opPaste:"Paste table",opTpl:"Template",opRefresh:"Refresh",
   opSku:"SKU/Model",opLocType:"Location type",opLoc:"Warehouse/Dealer/Branch",opQty:"Opening qty",opDate:"Opening date",opNote:"Note",opBatch:"Batch",opAct:"Actions",
   opWh:"Central warehouse",opDealer:"Dealer",opStore:"Branch",opCentral:"Central warehouse (default)",
-  opSum:"Opening total",opWhSum:"Central opening",opDealerSum:"Dealer opening",opStoreSum:"Branch opening",
+  opSum:"Opening total",opWhSum:"Central opening",opDealerSum:"Dealer opening",opStoreSum:"Branch opening",opAvail:"Available stock",opST:"ST (Sale Through)",opSO:"SO (Sale Out)",
   opBalT:"Stock balance (opening + period movements)",opBalD:"Theoretical balance by SKU. Central = opening + inbound - wholesale - allocation; branch = opening + allocation - retail. If you also enter current stock manually, do not add opening on top of that current stock, otherwise it double counts.",
   opBalSku:"SKU",opBalOpen:"Opening",opBalIn:"Inbound",opBalWs:"Wholesale",opBalAlloc:"Allocation",opBalRetail:"Retail",opBalCentral:"Central theoretical",opBalStore:"Branch theoretical",
   opEdit:"Edit",opDel:"Delete",opSave:"Save",opCancel:"Cancel",opConfirm:"Confirm write",
@@ -1133,7 +1066,7 @@ var OPEN_I18N={
   opAdd:"လက်ဖြင့်ထည့်",opImport:"Excel/CSV တင်",opPaste:"ဇယားကူးထည့်",opTpl:"နမူနာဒေါင်း",opRefresh:"ပြန်ဖွင့်",
   opSku:"SKU/မော်ဒယ်",opLocType:"တည်နေရာအမျိုး",opLoc:"ဂိုဒေါင်/အေးဂျင့်/ဆိုင်",opQty:"အဖွင့်အရေအတွက်",opDate:"အဖွင့်ရက်",opNote:"မှတ်ချက်",opBatch:"batch",opAct:"လုပ်ဆောင်ချက်",
   opWh:"ဗဟိုဂိုဒေါင်",opDealer:"အေးဂျင့်",opStore:"ဆိုင်",opCentral:"ဗဟိုဂိုဒေါင် (ပုံသေ)",
-  opSum:"အဖွင့်စုစုပေါင်း",opWhSum:"ဗဟိုအဖွင့်",opDealerSum:"အေးဂျင့်အဖွင့်",opStoreSum:"ဆိုင်အဖွင့်",
+  opSum:"အဖွင့်စုစုပေါင်း",opWhSum:"ဗဟိုအဖွင့်",opDealerSum:"အေးဂျင့်အဖွင့်",opStoreSum:"ဆိုင်အဖွင့်",opAvail:"ရရှိနိုင်စတော့",opST:"ST (Sale Through)",opSO:"SO (Sale Out)",
   opBalT:"စတော့ချိန်ခွင် (အဖွင့် + ကာလအတွင်း လှုပ်ရှားမှု)",opBalD:"SKU အလိုက် သီအိုရီလက်ကျန်။ ဗဟို=အဖွင့်+ဝင်ရောက်-လက်ကား-ခွဲဝေ; ဆိုင်=အဖွင့်+ခွဲဝေ-လက်လီ။ လက်ရှိစတော့ကို လက်ဖြင့်လည်း ထည့်ထားပါက အဖွင့်ကို ထပ်ပေါင်းမထည့်ပါနှင့်၊ နှစ်ခါရေတွက်မိလိမ့်မည်။",
   opBalSku:"SKU",opBalOpen:"အဖွင့်",opBalIn:"ဝင်ရောက်စု",opBalWs:"လက်ကား",opBalAlloc:"ခွဲဝေ",opBalRetail:"လက်လီ",opBalCentral:"ဗဟိုသီအိုရီ",opBalStore:"ဆိုင်သီအိုရီ",
   opEdit:"ပြင်",opDel:"ဖျက်",opSave:"သိမ်း",opCancel:"ပယ်ဖျက်",opConfirm:"အတည်ပြုရေးသွင်း",
@@ -1166,26 +1099,20 @@ var OPEN_I18N={
 });
 var LANG="zh";
 function T(k){var d=DICT[LANG];return (d&&d[k]!==undefined)?d[k]:DICT.zh[k];}
-function TT(k,m){
-  var s="";
-  try{
-    s=(DICT[LANG]&&DICT[LANG][k])||(DICT[LANG]&&DICT[LANG].t&&DICT[LANG].t[k])||DICT.zh[k]||(DICT.zh.t&&DICT.zh.t[k])||k;
-  }catch(e){s=k;}
-  return String(s).replace(/\{(\w+)\}/g,function(_,x){return (m&&m[x]!==undefined)?m[x]:"";});
-}
+function TT(k,m){var s=(DICT[LANG].t&&DICT[LANG].t[k])||DICT.zh.t[k]||k;
+  return s.replace(/\{(\w+)\}/g,function(_,x){return (m&&m[x]!==undefined)?m[x]:"";});}
 function ST(c){return (DICT[LANG].st&&DICT[LANG].st[c])||DICT.zh.st[c]||c;}
 function RK(c){return (DICT[LANG].risk&&DICT[LANG].risk[c])||DICT.zh.risk[c]||c;}
 function TH(k){var d=(DICT[LANG].th||{})[k]||DICT.zh.th[k];return d?d[0]:k;}
 function THS(k){var d=(DICT[LANG].th||{})[k]||DICT.zh.th[k];return d?d[1]:"";}
 function KDEF(){return DICT[LANG].kpi||DICT.zh.kpi;}
-function KGRP(){return DICT[LANG].kpiGroups||DICT.zh.kpiGroups||null;}
 var SUP_K=["po","loaded","sailed","arrived","customs","instock","wholesale"];
 var SUPN_ZH=["PO数量","已装柜","已开船","已到港","清关中","已入库","已分销"];
 var SUPN_EN=["PO qty","Loaded","Departed","Arrived","In customs","In bound","Sale through"];
 var SUPN_MY=["PO","တင်ဆောင်ပြီး","ထွက်ခွာပြီး","ဆိပ်ကမ်းရောက်","အကောက်ခွန်","လက်ခံရရှိ","ဖြန့်ဝေပြီး"];
 function SUPN(){return LANG==="en"?SUPN_EN:(LANG==="my"?SUPN_MY:SUPN_ZH);}
-var SEGN_ZH=["未发货","已发货/在途","到港/清关","待入库","已入库","待分销","渠道未消化"];
-var SEGN_EN=["Not shipped","Shipped / in transit","Arrival / customs","Pending receipt","Received","Pending distribution","Channel unsold"];
+var SEGN_ZH=["待装柜","待开船","海上在途","待清关","待入库","待分销","渠道未消化"];
+var SEGN_EN=["To load","To depart","At sea","To clear","To receive","To allocate","Not sold through"];
 var SEGN_MY=["တင်ရန်ကျ","ထွက်ရန်ကျ","ပင်လယ်ပြည်","အကောက်ခွန်ကျ","လက်ခံရန်ကျ","ဆိုင်ပို့ရန်ကျ","မရောင်းသေး"];
 function SEGN(){return LANG==="en"?SEGN_EN:(LANG==="my"?SEGN_MY:SEGN_ZH);}
 var COLORS=["#1a1a1a","#FF6900","#FF8A3D","#4D9DFF","#0d9488","#F5B544","#A78BFA"];
@@ -1280,33 +1207,6 @@ function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)
 function stamp(){var d=new Date();return today()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
 function shiftDay(a,b){var d=new Date(a+"T00:00:00");d.setDate(d.getDate()+b);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 function dDiff(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000);}
-function __psiBatches(){
-  if(!window.PSI) window.PSI={};
-  if(!window.PSI.batches) {
-    // 不再让导入流程直接崩在 undefined 上；把当前模块状态显示出来。
-    var state={
-      hasPSI:!!window.PSI,
-      keys:Object.keys(window.PSI||{}),
-      hasBatchApi:!!window.PSI.__batchApi,
-      scriptCount:document.scripts.length,
-      href:location.href,
-      time:new Date().toISOString()
-    };
-    console.error("BATCH_MODULE_MISSING",state);
-    var e=new Error("批次模块未加载。请把本提示截图发我；诊断："+JSON.stringify(state));
-    e.code="BATCH_MODULE_MISSING";
-    throw e;
-  }
-  return window.PSI.batches;
-}
-function __psiDb(){
-  if(!window.PSI||!window.PSI.db){
-    var e=new Error("云端数据模块未初始化：PSI.db 为空。请确认最新 index.html 已部署并强制刷新。");
-    e.code="DB_MODULE_MISSING";
-    throw e;
-  }
-  return window.PSI.db;
-}
 function toast(m){var e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast._i);toast._i=setTimeout(function(){e.classList.remove("on")},2800);}
 function newRow(){var r={id:uid("s"),sku:"",pi:"",blNo:"",lineNo:"",ctr:"",vessel:"",voyage:"",etd:"",eta:"",note:"",src:"manual",syncAt:"",updated:today(),docs:[]};
   SUP_K.forEach(function(k){r[k]=0;});return r;}
@@ -1411,16 +1311,7 @@ function branchRetailWin(sku,st,win){
 function allocTotal(sku){var s=0;state.smove.forEach(function(m){if(!sku||m.sku===sku)s+=n(m.alloc);});return s;}
 function branchStock(sku){var s=0;state.smove.forEach(function(m){if(!sku||m.sku===sku)s+=n(m.stock);});return s;}
 function cstockOf(r){return n(r.instock)-n(r.wholesale)-allocTotal(r.id);}
-function dealerStock(){
-  var s=0;
-  state.dealers.forEach(function(d){s+=n(d.stock);});
-  // 经销商期初库存属于 IBD 渠道库存；若经销商表已手工填写当前库存，避免重复计入。
-  var manualDealerStock=state.dealers.some(function(d){return n(d.stock)>0;});
-  if(!manualDealerStock){
-    state.opening.forEach(function(o){if((o.locType||"warehouse")==="dealer")s+=n(o.qty);});
-  }
-  return s;
-}
+function dealerStock(){var s=0;state.dealers.forEach(function(d){s+=n(d.stock);});return s;}
 function stageCode(r){
   var cs=cstockOf(r),al=allocTotal(r.id),rt=retailTotal(r.id);
   if(n(r.wholesale)>n(r.instock))return "mismatch";
@@ -1597,28 +1488,22 @@ function applyLang(){
 /* SECTION: kpi */
 function buildKpis(){
   var box=$("#kpis");box.innerHTML="";
-  var groups=KGRP();
-  if(groups&&groups.length){
-    groups.forEach(function(g){
-      var wrap=ce("div","kpi-group");
-      var title=ce("div","kpi-group-title");
-      title.appendChild(document.createTextNode(g.title||""));
-      if(g.note){var note=ce("span","grp-note");note.textContent=g.note;title.appendChild(note);}
-      var grid=ce("div","kpis");
-      (g.items||[]).forEach(function(d){grid.appendChild(makeKpiCard(d));});
-      wrap.appendChild(title);wrap.appendChild(grid);box.appendChild(wrap);
+  var defs=KDEF(),titles=DICT[LANG].rowTitles||["",""];
+  [defs.slice(0,7),defs.slice(7)].forEach(function(group,gi){
+    var h=ce("div","kpi-row-title");
+    h.textContent=titles[gi]||"";
+    var sub=ce("small");
+    sub.textContent=gi===0?(LANG==="zh"?"国代口径":"Agent view"):(LANG==="zh"?"终端口径":"Terminal view");
+    h.appendChild(sub);box.appendChild(h);
+    group.forEach(function(d){
+      var c=ce("div","kpi "+d[3]);c.dataset.code=d[4];c.title=d[2];
+      var ic=ce("div","ic");ic.textContent=d[0];
+      var lb=ce("div","lb");lb.textContent=d[1];
+      var vl=ce("div","vl");vl.textContent="0";
+      var sb=ce("div","sb");sb.textContent=d[2];
+      c.appendChild(ic);c.appendChild(lb);c.appendChild(vl);c.appendChild(sb);box.appendChild(c);
     });
-  }else{
-    KDEF().forEach(function(d){box.appendChild(makeKpiCard(d));});
-  }
-}
-function makeKpiCard(d){
-  var c=ce("div","kpi "+d[3]);c.dataset.code=d[4];c.title=d[2];
-  var ic=ce("div","ic");ic.textContent=d[0];
-  var lb=ce("div","lb");lb.textContent=d[1];
-  var vl=ce("div","vl");vl.textContent="0";
-  var sb=ce("div","sb");sb.textContent=d[2];
-  c.appendChild(ic);c.appendChild(lb);c.appendChild(vl);c.appendChild(sb);return c;
+  });
 }
 function totals(){
   var T={};SUP_K.forEach(function(k){T[k]=0;});
@@ -1630,36 +1515,28 @@ function renderKpis(){
   state.rows.forEach(function(r){rt+=retailTotal(r.id);al+=allocTotal(r.id);
     var c=stageCode(r);if(c==="late"||c==="mismatch"||c==="negative")over++;});
   // 期初库存作为初始余额进入分母：期初仓+累计入库、期初门店+累计配货；期初为 0 时与原口径一致
-  var opWh=opTypeTotal("warehouse"),opStore=opTypeTotal("store"),opDealer=opTypeTotal("dealer"),opAll=opWh+opDealer+opStore;
+  var opWh=opTypeTotal("warehouse"),opStore=opTypeTotal("store");
   var avail=AGG.instock+opWh,sellDen=al+opStore;
-  var monthSo=currentMonthRetail(),ibdCount=activeIbdCount();
-  var vals={po:fmt(AGG.po),transit:fmt(AGG.sailed),atport:fmt(Math.max(0,AGG.sailed-AGG.instock)),
-    central:fmt(AGG.instock),opening:fmt(opAll),available:fmt(opWh+AGG.instock),wholesale:fmt(AGG.wholesale),dealerstock:fmt(dealerStock()),alloc:fmt(al),retail:fmt(rt),
-    ibdso:fmt(monthSo),storeeff:ibdCount>0?fmt(Math.round(monthSo/ibdCount*100)/100):"—",
-    daily:fmt(Math.round(dailyAvg()*10)/10),rate:(avail>0?Math.round(AGG.wholesale/avail*100):0)+"%",
+  var monthPrefix=today().slice(0,7);
+  var monthIbdSo=0;
+  state.daily.forEach(function(d){if(String(d.date||"").slice(0,7)===monthPrefix)monthIbdSo+=n(d.qty);});
+  var activeDealers=state.dealers.filter(function(d){
+    var nm=String(d.name||d.nameEn||"").trim();
+    var st=String(d.status||"active").toLowerCase();
+    return nm&&st!=="inactive"&&st!=="disabled"&&st!=="closed"&&st!=="停用"&&st!=="关闭";
+  }).length;
+  var avgStore=activeDealers>0?Math.round(monthIbdSo/activeDealers*100)/100:0;
+  var vals={po:fmt(AGG.po),transit:fmt(AGG.sailed),clearance:fmt(Math.max(0,AGG.sailed-AGG.instock)),
+    central:fmt(AGG.instock),wholesale:fmt(AGG.wholesale),dealerstock:fmt(dealerStock()),alloc:fmt(al),retail:fmt(rt),
+    daily:fmt(Math.round(dailyAvg()*10)/10),ibdso:fmt(monthIbdSo),avgstore:fmt(avgStore),
+    rate:(avail>0?Math.round(AGG.wholesale/avail*100):0)+"%",
     sell:(sellDen>0?Math.round(rt/sellDen*100):0)+"%",over:fmt(over)};
   $("#kpis").querySelectorAll(".kpi").forEach(function(c){c.querySelector(".vl").textContent=vals[c.dataset.code]||"0";});
-  if(window.__PSI_DEBUG__){
-    console.log("PSI_KPI_DEBUG",{rows:state.rows.length,po:AGG.po,raw:state.rows.map(function(r){return {sku:r.sku,pi:r.pi,po:r.po,loaded:r.loaded};})});
-  }
   $("#mSku").textContent=String(state.rows.length);
   $("#mDealer").textContent=String(state.dealers.length);
   $("#mStore").textContent=String(state.stores.length);
   $("#mUpd").textContent=state.updated||"-";
   $("#mSync").textContent=state.sync||"-";
-}
-function currentMonthPrefix(){return today().slice(0,7);}
-function currentMonthRetail(){
-  var prefix=currentMonthPrefix(),s=0;
-  state.daily.forEach(function(d){if(String(d.date||"").indexOf(prefix)===0)s+=n(d.qty);});
-  return s;
-}
-function activeIbdCount(){
-  // IBD 数量按有效渠道档案计数；若存在期初经销商库存，也纳入有效 IBD 口径。
-  var ids={};
-  state.dealers.forEach(function(d){if(d&&d.id)ids[d.id]=true;});
-  state.opening.forEach(function(o){if((o.locType||"warehouse")==="dealer"&&o.locId)ids[o.locId]=true;});
-  return Object.keys(ids).length;
 }
 function dailyAvg(){
   var from=shiftDay(today(),-state.win+1),s=0;
@@ -1671,7 +1548,8 @@ function renderPipe(){
   var box=$("#pipe");box.innerHTML="";
   var AGG=totals();
   var cum=SUP_K.map(function(k){return AGG[k];});
-  var seg=[Math.max(0,AGG.po-AGG.sailed),0,0,Math.max(0,AGG.sailed-AGG.instock),0,Math.max(0,AGG.instock-AGG.wholesale),
+  var seg=[Math.max(0,AGG.po-AGG.loaded),Math.max(0,AGG.loaded-AGG.sailed),Math.max(0,AGG.sailed-AGG.arrived),
+    Math.max(0,AGG.arrived-AGG.customs),Math.max(0,AGG.customs-AGG.instock),Math.max(0,AGG.instock-AGG.wholesale),
     Math.max(0,AGG.wholesale-allocTotal(null))];
   var vals=state.caliber==="cum"?cum:seg,names=state.caliber==="cum"?SUPN():SEGN();
   var max=Math.max.apply(null,vals)||1;
@@ -1694,9 +1572,7 @@ function chRow(lb,vl){var d=ce("div","chrow");var a=ce("span");a.textContent=lb;
 function renderChannels(){
   var AGG=totals(),box=$("#wsSum");box.innerHTML="";
   var inb=0,stk=0,pv={};
-  var manualDealerStock=state.dealers.some(function(d){return n(d.stock)>0;});
   state.dealers.forEach(function(d){inb+=n(d.inbound);stk+=n(d.stock);var k=d.stateCode||"NA";pv[k]=(pv[k]||0)+1;});
-  if(!manualDealerStock)state.opening.forEach(function(o){if((o.locType||"warehouse")==="dealer")stk+=n(o.qty);});
   box.appendChild(chRow(TH("nm"),String(state.dealers.length)));
   box.appendChild(chRow(T("provT"),String(Object.keys(pv).length)));
   box.appendChild(chRow("Σ "+TH("inb"),fmt(inb)));
@@ -1892,7 +1768,7 @@ function dealerRows(){
 }
 function renderDealerHead(){
   var tr=$("#dealerHead");tr.innerHTML="";
-  [["nm",1],["stt",1],["tw",1],["addr",1],["tel",1],["stock",0],["inb",0],["sold30",0],["last",0],["map",1],["note",1],["act",1]].forEach(function(c){
+  [["nm",1],["stt",1],["tw",1],["addr",1],["tel",1],["status",0],["stock",0],["inb",0],["sold30",0],["last",0],["map",1],["note",1],["act",1]].forEach(function(c){
     var th=ce("th",c[1]?"l":"");
     th.appendChild(document.createTextNode(TH(c[0])));
     var s=THS(c[0]);if(s){var sp=ce("span","sub");sp.textContent=s;th.appendChild(sp);}
@@ -1923,6 +1799,11 @@ function renderDealers(){
     var t4=ce("td","l");var x4=ce("input");x4.className="ct";x4.style.minWidth="210px";x4.value=d.addr||"";x4.dataset.df="addr";
     x4.placeholder=LANG==="my"?"လိပ်စာ":"Street, ward, city";t4.appendChild(x4);tr.appendChild(t4);
     var t5=ce("td","l");var x5=ce("input");x5.className="ct w96";x5.value=d.tel||"";x5.dataset.df="tel";x5.placeholder="09-";t5.appendChild(x5);tr.appendChild(t5);
+    var tStatus=ce("td","l");var stSel=ce("select");stSel.className="ct";stSel.dataset.df="status";
+    [["active",LANG==="zh"?"有效":(LANG==="en"?"Active":"တက်ကြွ")],["inactive",LANG==="zh"?"停用":(LANG==="en"?"Inactive":"ရပ်နား")]].forEach(function(op){
+      var o=ce("option");o.value=op[0];o.textContent=op[1];stSel.appendChild(o);
+    });
+    stSel.value=String(d.status||"active").toLowerCase()==="inactive"?"inactive":"active";tStatus.appendChild(stSel);tr.appendChild(tStatus);
     [["stock",""],["inbound",""],["sold30",""]].forEach(function(p){
       var td=ce("td");var x=ce("input");x.className="ci";x.type="number";x.min="0";x.value=n(d[p[0]]);x.dataset.df=p[0];td.appendChild(x);tr.appendChild(td);});
     var t6=ce("td");var x6=ce("input");x6.className="cd";x6.type="date";x6.value=d.last||"";x6.dataset.df="last";t6.appendChild(x6);tr.appendChild(t6);
@@ -1937,7 +1818,7 @@ function renderDealers(){
     tb.appendChild(tr);
   });
   if(!rows.length){
-    var tr2=ce("tr");var td2=ce("td");td2.colSpan=12;td2.className="empty";
+    var tr2=ce("tr");var td2=ce("td");td2.colSpan=13;td2.className="empty";
     td2.textContent=state.dealers.length?(LANG==="zh"?"当前筛选条件下没有渠道":"No dealer in this filter")
       :(LANG==="zh"?"还没有渠道：到「数据导入 → 渠道档案」批量粘贴，缅甸文名称可直接粘":"No dealer yet — import them");
     tr2.appendChild(td2);tb.appendChild(tr2);
@@ -3417,21 +3298,19 @@ async function applyImport(){
   if(!valid.length){toast(T("t.noValid"));return;}
   imApplying=true;
   var mode=pendImp.mode,fname=currentImportFilename(),batch=null;
-  var before=__psiDb().snapshot();
+  var before=PSI.db.snapshot();
   try{
     var counts=mutateImportRows(mode,valid);
     state.updated=today();
-    // 先保存本地 state，再创建批次/同步云端，避免云端写入成功但页面仍停留在旧内存数据。
-    if(typeof save==="function") save();
-    batch=await window.__psiBatches().createBatch(mode,fname,{source:"manual_import",add:counts.add,upd:counts.upd});
-    await __psiDb().flush();
-    var after=__psiDb().snapshot();
-    var items=__psiDb().diff(before,after);
-    await window.__psiBatches().finalizeBatch(batch.id,items,{
+    batch=await PSI.batches.createBatch(mode,fname,{source:"manual_import",add:counts.add,upd:counts.upd});
+    await PSI.db.flush();
+    var after=PSI.db.snapshot();
+    var items=PSI.db.diff(before,after);
+    await PSI.batches.finalizeBatch(batch.id,items,{
       total:valid.length,ok:counts.add+counts.upd,failed:0,
       summary:{add:counts.add,upd:counts.upd,changed:items.length}
     });
-    await window.__psiBatches().audit("import_commit","import_batch",batch.id,
+    await PSI.batches.audit("import_commit","import_batch",batch.id,
       {mode:mode,filename:fname,add:counts.add,upd:counts.upd,items:items.length},batch.id);
     pendImp=null;
     $("#imPv").className="pv";$("#imPv").innerHTML="";$("#btnImApply").disabled=true;
@@ -3439,7 +3318,7 @@ async function applyImport(){
     toast(TT("importCommitted",{n:items.length||(counts.add+counts.upd)}));
   }catch(err){
     console.error("applyImport failed",err);
-    if(batch){try{await window.__psiBatches().finalizeBatch(batch.id,[],{total:valid.length,ok:0,failed:valid.length,summary:{error:String(err&&err.message||err)}});}catch(_){}}
+    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:valid.length,ok:0,failed:valid.length,summary:{error:String(err&&err.message||err)}});}catch(_){}}
     toast(TT("importFail",{m:err&&err.message||err}));
   }finally{imApplying=false;}
 }
@@ -3447,25 +3326,25 @@ async function applyImport(){
 async function commitDeletion(label,removeFn,entity,entityId){
   if(imApplying)return;
   imApplying=true;
-  var before=__psiDb().snapshot(),batch=null;
+  var before=PSI.db.snapshot(),batch=null;
   try{
     removeFn();
     state.updated=today();
-    var after=__psiDb().snapshot();
-    var items=__psiDb().diff(before,after);
-    batch=await window.__psiBatches().createBatch("delete",label,{entity:entity,entityId:entityId,deleted:items.length});
-    await __psiDb().flush();
-    await window.__psiBatches().finalizeBatch(batch.id,items,{
+    var after=PSI.db.snapshot();
+    var items=PSI.db.diff(before,after);
+    batch=await PSI.batches.createBatch("delete",label,{entity:entity,entityId:entityId,deleted:items.length});
+    await PSI.db.flush();
+    await PSI.batches.finalizeBatch(batch.id,items,{
       total:items.length,ok:items.length,failed:0,
       summary:{entity:entity,entityId:entityId,deleted:items.length}
     });
-    await window.__psiBatches().audit("row_delete",entity,entityId,
+    await PSI.batches.audit("row_delete",entity,entityId,
       {items:items.length,label:label},batch.id);
     renderAll();loadBatches();
     toast(TT("delCommitted",{n:items.length}));
   }catch(err){
     console.error("commitDeletion failed",err);
-    if(batch){try{await window.__psiBatches().finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:String(err&&err.message||err)}});}catch(_){}}
+    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:String(err&&err.message||err)}});}catch(_){}}
     toast(TT("importFail",{m:err&&err.message||err}));
   }finally{imApplying=false;}
 }
@@ -3549,9 +3428,9 @@ function renderAudit(logs){
 async function loadBatches(){
   if(!window.PSI||!PSI.batches)return;
   try{
-    var list=await window.__psiBatches().listBatches(50);
+    var list=await PSI.batches.listBatches(50);
     renderBatches(list);
-    var logs=await window.__psiBatches().listAudit(50);
+    var logs=await PSI.batches.listAudit(50);
     renderAudit(logs);
   }catch(e){console.warn("loadBatches failed",e);}
 }
@@ -3565,7 +3444,7 @@ function bindBatchUI(){
       if(!window.confirm(T("rollbackConfirm")))return;
       btn.disabled=true;
       try{
-        var res=await __psiDb().rollbackBatch(id,"");
+        var res=await PSI.db.rollbackBatch(id,"");
         window.__rbConflicts={id:id,conflicts:res.conflicts||[]};
         toast(TT("rollbackDone",{done:res.done,skipped:res.skipped,conflicts:(res.conflicts||[]).length}));
         renderAll();loadBatches();
@@ -3694,20 +3573,13 @@ function opNormDate(v){
   var d=toDate(v);
   return d||today();
 }
-function opQtyNumber(v){
-  if(typeof v==="number")return Number.isFinite(v)?v:NaN;
-  var s=String(v==null?"":v).trim().replace(/[,，\s]/g,"").replace(/[台个辆]/g,"");
-  if(s==="")return NaN;
-  var m=s.match(/-?\d+(?:\.\d+)?/);
-  return m?parseFloat(m[0]):NaN;
-}
 /* 校验并规范化一行；返回 {ok,errors,row} */
 function validateOpDraft(d){
   var errors=[];
   var sku=String(d.sku==null?"":d.sku).trim();
   if(!sku)errors.push(T("opSkuRequired"));
-  var qty=opQtyNumber(d.qty);
-  if(!(Number.isFinite(qty)&&qty>=0))errors.push(T("opQtyInvalid"));
+  var qty=n(d.qty);
+  if(!(Number.isFinite(Number(d.qty))&&Number(d.qty)>=0))errors.push(T("opQtyInvalid"));
   var date=opNormDate(d.opDate);
   if(!date)errors.push(T("opDateRequired"));
   var type=d.locType||"warehouse";
@@ -3721,12 +3593,20 @@ function validateOpDraft(d){
 function renderOpening(){
   var body=$("#opBody");if(!body)return;
   var wh=opTypeTotal("warehouse"),de=opTypeTotal("dealer"),st=opTypeTotal("store"),all=wh+de+st;
+  var AGG=totals();
+  var stQty=0,soQty=0;
+  state.rows.forEach(function(r){stQty+=n(r.wholesale);});
+  state.daily.forEach(function(d){soQty+=n(d.qty);});
+  var availQty=all+AGG.instock-stQty-soQty;
   var sum=$("#opSum");
   if(sum)sum.innerHTML=
     '<span class="chip">'+escHtml(T("opSum"))+'<b>'+fmt(all)+'</b></span>'
     +'<span class="chip">'+escHtml(T("opWhSum"))+'<b>'+fmt(wh)+'</b></span>'
     +'<span class="chip">'+escHtml(T("opDealerSum"))+'<b>'+fmt(de)+'</b></span>'
-    +'<span class="chip">'+escHtml(T("opStoreSum"))+'<b>'+fmt(st)+'</b></span>';
+    +'<span class="chip">'+escHtml(T("opStoreSum"))+'<b>'+fmt(st)+'</b></span>'
+    +'<span class="chip chip-avail">'+escHtml(T("opAvail"))+'<b>'+fmt(availQty)+'</b></span>'
+    +'<span class="chip chip-st">'+escHtml(T("opST"))+'<b>'+fmt(stQty)+'</b></span>'
+    +'<span class="chip chip-so">'+escHtml(T("opSO"))+'<b>'+fmt(soQty)+'</b></span>';
   if(!state.opening.length){
     body.innerHTML="";
     var emp=$("#opEmpty");if(emp)emp.style.display="block";
@@ -3774,7 +3654,6 @@ function renderOpBalance(){
   tb.innerHTML=list.map(function(m){
     var central=m.wh+m.inbound-m.ws-m.alloc;
     var store=m.store+m.alloc-m.retail;
-    // 经销商期初也应计入渠道库存；中央仓理论余额只使用中央仓期初。
     return '<tr><td>'+escHtml(m.sku)+'</td>'
       +'<td class="num">'+fmt(m.open)+'</td>'
       +'<td class="num">'+fmt(m.inbound)+'</td>'
@@ -3789,51 +3668,33 @@ function renderOpBalance(){
 async function opCommit(label,mutate,entity,entityId,auditAction,auditPayload,toastKey){
   if(imApplying)return;
   imApplying=true;
-  var before=__psiDb().snapshot(),batch=null;
+  var before=PSI.db.snapshot(),batch=null;
   try{
-    batch=await window.__psiBatches().createBatch("opening",label,{entity:entity,entityId:entityId});
+    batch=await PSI.batches.createBatch("opening",label,{entity:entity,entityId:entityId});
     mutate(batch.id);
     state.updated=today();
-    var after=__psiDb().snapshot();
-    var items=__psiDb().diff(before,after);
-    await __psiDb().flush();
-    await window.__psiBatches().finalizeBatch(batch.id,items,{
+    var after=PSI.db.snapshot();
+    var items=PSI.db.diff(before,after);
+    await PSI.db.flush();
+    await PSI.batches.finalizeBatch(batch.id,items,{
       total:items.length,ok:items.length,failed:0,
       summary:{entity:entity,entityId:entityId,changed:items.length}
     });
-    await window.__psiBatches().audit(auditAction,entity,entityId,auditPayload,batch.id);
+    await PSI.batches.audit(auditAction,entity,entityId,auditPayload,batch.id);
     renderAll();loadBatches();
     toast(TT(toastKey||"opImported",{n:items.length}));
   }catch(err){
     console.error("opCommit failed",err);
-    var detail=err&&(err.message||err.code||String(err));
-    if(err&&err.details)detail+=" | "+err.details;
-    if(err&&err.hint)detail+=" | "+err.hint;
-    if(batch){try{await window.__psiBatches().finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:detail}});}catch(_){}}
-    console.log("OPENING_ERROR_RAW", err, detail);
-    toast("期初库存写入失败：" + detail);
+    if(batch){try{await PSI.batches.finalizeBatch(batch.id,[],{total:0,ok:0,failed:1,summary:{error:String(err&&err.message||err)}});}catch(_){}}
+    toast(TT("importFail",{m:err&&err.message||err}));
   }finally{imApplying=false;}
 }
 async function deleteOpening(id){
-  if(imApplying)return;
-  var row=state.opening.find(function(x){return x.id===id;});
-  if(!row)return;
   if(!window.confirm(T("opDelConfirm")))return;
-  // 先从当前界面移除，避免云端回拉/重复点击造成“点很多次才消失”。
-  var idx=state.opening.findIndex(function(x){return x.id===id;});
-  if(idx>=0)state.opening.splice(idx,1);
-  renderOpening();
-  try{
-    await opCommit(T("opDel"),function(){
-      var i=state.opening.findIndex(function(x){return x.id===id;});
-      if(i>=0)state.opening.splice(i,1);
-    },"opening",id,"opening_delete",{id:id,sku:row.sku,qty:row.qty},"delCommitted");
-  }catch(e){
-    // 提交失败时恢复该行，避免界面已删但云端仍在。
-    if(!state.opening.some(function(x){return x.id===id;}))state.opening.push(row);
-    renderOpening();
-    throw e;
-  }
+  await opCommit(T("opDel"),function(){
+    var i=state.opening.findIndex(function(x){return x.id===id;});
+    if(i>=0)state.opening.splice(i,1);
+  },"opening",id,"opening_delete",{id:id},"delCommitted");
 }
 /* ---------- 单条新增/编辑弹窗 ---------- */
 function openOpEdit(id){
@@ -3976,7 +3837,6 @@ function renderOpPreview(drafts,source){
   var valid=drafts.filter(function(d){return d._ok;});
   var invalid=drafts.filter(function(d){return !d._ok;});
   var dup=drafts.filter(function(d){return d._dup;}).length;
-  console.log("OPENING_PREVIEW",{total:drafts.length,valid:valid.length,invalid:invalid.length,duplicate:dup,rows:drafts});
   var head='<div class="op-stat"><span class="ok">'+escHtml(TT("opValid",{n:valid.length}))+'</span> · <span class="bad">'+escHtml(TT("opInvalid",{n:invalid.length}))+'</span>'
     +(dup?' · <span style="color:#b45309">'+escHtml(TT("opDup",{n:dup}))+'</span>':"")+'</div>'
     +'<div class="hint" style="margin-bottom:8px">'+escHtml(T("opPreviewHint"))+'</div>';
@@ -4082,35 +3942,16 @@ function bindOpeningUI(){
   var fi=$("#opFile");
   if(fi&&!fi.__bound){fi.__bound=true;fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
+    if(/\.xlsx?$/i.test(f.name)){
+      toast(LANG==="zh"?"Excel 请先另存为 CSV，或直接复制表格粘贴；当前不解析二进制 xlsx。":(LANG==="my"?"Excel ကို CSV အဖြစ်သိမ်းပါ သို့မဟုတ် ကူးထည့်ပါ။":"Please save Excel as CSV or paste the table; binary xlsx is not parsed here."));
+      fi.value="";return;
+    }
     var fr=new FileReader();
     fr.onload=function(){
-      var text="";
-      try{
-        if(/\.xlsx?$/i.test(f.name)){
-          if(typeof XLSX==="undefined")throw new Error("XLSX_LIB_MISSING");
-          var wb=XLSX.read(fr.result,{type:"array",cellDates:true});
-          var parts=[];
-          wb.SheetNames.forEach(function(sn){
-            var ws=wb.Sheets[sn];
-            if(!ws)return;
-            var csv=XLSX.utils.sheet_to_csv(ws,{blankrows:false,defval:""});
-            if(csv&&csv.trim())parts.push(csv);
-          });
-          text=parts.join("\n");
-        }else{
-          text=decodeTextBuffer(fr.result);
-        }
-        var res=parseOpText(text);
-        if(res.fatal){toast(res.fatal==="header"?(LANG==="zh"?"未识别到 SKU/数量列。":"SKU/qty columns not found."):T("opNoData"));return;}
-        openOpPreview(res.rows,"file");
-      }catch(err){
-        console.error("opening file parse failed",err);
-        if(String(err&&err.message)==="XLSX_LIB_MISSING"){
-          toast(LANG==="zh"?"Excel 解析组件未加载，请改用 CSV 或直接复制表格粘贴。":(LANG==="my"?"Excel parser မရနိုင်ပါ။ CSV သို့မဟုတ် ကူးထည့်နည်းသုံးပါ။":"Excel parser unavailable. Use CSV or paste the table."));
-        }else{
-          toast((LANG==="zh"?"文件解析失败：":"File parse failed: ")+(err&&err.message||err));
-        }
-      }
+      var text=decodeTextBuffer(fr.result);
+      var res=parseOpText(text);
+      if(res.fatal){toast(res.fatal==="header"?(LANG==="zh"?"未识别到 SKU/数量列。":"SKU/qty columns not found."):T("opNoData"));return;}
+      openOpPreview(res.rows,"file");
     };
     fr.readAsArrayBuffer(f);
     fi.value="";
@@ -4283,6 +4124,7 @@ function bind(){
     var tr=e2.closest("tr");if(!tr)return;
     var d=dealerById(tr.dataset.did);if(!d)return;
     if(f==="stateCode"){var v=e2.value;if(v&&v.indexOf("CUSTOM:")!==0)d.stateCode=v;else if(!v)d.stateCode="";}
+    if(f==="status")d.status=e2.value;
     d.last=d.last||today();
     renderKpis();renderChannels();renderProv();save();});
   db.addEventListener("click",function(ev){
@@ -4470,1487 +4312,14 @@ function setMode(m){
   applyLang();
   renderAll();
   /* 日均零售按当前日期窗口自动刷新；切回页面时也立即重算 */
-  // 数据导入、云端同步或切换标签后都会调用 renderAll；页面可见时每分钟自动刷新当月 IBD SO 与平均店效。
   setInterval(function(){if(document.visibilityState==="visible")renderKpis();},60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden){renderKpis();preloadOcr();}});
   if($("#imBox").value.trim())buildPreview();
   showTab(state.tab||"overview");
   setTimeout(preloadOcr,4000);
-setTimeout(function(){
-  try{
-    var info={
-      version:"batch-fix-20261228-2",
-      hasPSI:!!window.PSI,
-      keys:window.PSI?Object.keys(window.PSI):[],
-      batches:!!(window.PSI&&window.PSI.batches),
-      batchApi:!!(window.PSI&&window.PSI.__batchApi),
-      href:location.href
-    };
-    console.log("PSI_DIAG",info);
-    if(!window.PSI||!window.PSI.batches){
-      var d=document.createElement("div");
-      d.style.cssText="position:fixed;left:12px;bottom:12px;z-index:999999;max-width:92vw;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:8px;font:12px system-ui;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.3)";
-      d.textContent="模块诊断："+JSON.stringify(info);
-      document.body.appendChild(d);
-    }
-  }catch(e){console.error(e);}
-},1500);
 })();
 </script>
-  <script>
-/* === 内联：psi-batches.js（导入批次/回滚/审计） === */
-window.PSI = window.PSI || {};
-/* =============================================================================
- * psi-batches.js — 导入批次、可回滚快照、审计日志
- *
- * 职责：
- *  1) 每次导入 / 手动删除生成一个批次（import_batches），逐行记录 before/after 快照；
- *  2) 提供按批次撤销（rollback）的“冲突感知”规划，避免误删后续批次的更新；
- *  3) 删除、撤销、导入写审计日志（audit_logs）。
- *
- * 设计口径（重要）：
- *  - 新增行(insert)：仅当当前行与导入后快照一致时才删除；若后续被改过则记为冲突并跳过。
- *  - 更新行(update)：仅当当前值仍等于该批次 after 快照时，才恢复 before；
- *    若后续批次已改（当前≠after）或行已被删除，则跳过并报冲突，不覆盖历史更新。
- *  - 删除行(delete)：仅当当前已不存在时才恢复 before；若已被重建/编辑则跳过。
- *  - 撤销只处理“本批次写入的行”，绝不按 SKU/PI 等业务键批量删除其它批次的数据。
- *
- * 云端：依赖 0007 迁移（items / rolled_back_* / audit.batch_id / 批次 update RLS）。
- *      若迁移尚未执行，会自动降级：快照写入 summary.snapshots，审计 batch_id 写入 payload，
- *      功能仍可在本地演示模式运行；但云端回滚状态字段需要迁移后才完整。
- * 演示模式：localStorage 按 customer_id 隔离，仅用于本地演示，不代表云端。
- * ========================================================================== */
-(function () {
-  var W = (typeof window !== 'undefined') ? window : globalThis;
-
-  function db() { return (W.PSI && W.PSI.db) || null; }
-  function cid() { var d = db(); return d ? d.cid() : null; }
-  function sb() { var d = db(); return d ? d.sb() : null; }
-  function session() { var d = db(); return d ? d.session() : null; }
-  function isMock() { var d = db(); return d ? d.isMock() : true; }
-  function actorId() {
-    var s = session();
-    if (!s) return null;
-    return s.id || s.userId || (s.user && s.user.id) || null;
-  }
-
-  /* ---------------- 纯函数：行键 / 业务一致性 / 回滚规划 ---------------- */
-
-  // 不同表的稳定行键。allocations（库存）本地可能没有 id，用 sku|store 业务键。
-  function rowKey(table, row) {
-    if (!row) return '';
-    if (table === 'allocations') {
-      return String(row.sku || '') + '||' + String(row.store || '');
-    }
-    return String(row.id || '');
-  }
-
-  // 比较业务字段是否一致；忽略同步/时间戳/软删等易变字段，避免“仅时间戳变化”被误判为冲突。
-  var VOLATILE = ['updated', 'syncAt', 'sync_at', 'deleted', 'deletedAt', 'deleted_at',
-    '_lastBatch', '_batchId', 'createdAt', 'created_at'];
-  function sameBusiness(a, b) {
-    if (!a || !b) return false;
-    var va = JSON.parse(JSON.stringify(a));
-    var vb = JSON.parse(JSON.stringify(b));
-    VOLATILE.forEach(function (k) { delete va[k]; delete vb[k]; });
-    return JSON.stringify(va) === JSON.stringify(vb);
-  }
-
-  /**
-   * 计算回滚动作。
-   * @param {Array} items 批次快照 [{table,rowId,op,before,after}]
-   * @param {Function} getRow (table,key) => 当前行或 null
-   * @returns {{actions:Array, conflicts:Array}}
-   *   action: {idx,type:'remove'|'restore'|'replace',row,before,reason}
-   *   conflict: {idx,table,rowId,op,reason,detail}
-   */
-  function planRollback(items, getRow) {
-    var actions = [];
-    var conflicts = [];
-    (items || []).forEach(function (it, idx) {
-      var key = it.rowId || rowKey(it.table, it.after || it.before);
-      var cur = getRow ? getRow(it.table, key) : null;
-      if (it.op === 'insert') {
-        if (!cur) {
-          actions.push({ idx: idx, type: 'skip', reason: 'already_removed' });
-        } else if (sameBusiness(cur, it.after)) {
-          actions.push({ idx: idx, type: 'remove', row: cur, key: key });
-        } else {
-          conflicts.push({ idx: idx, table: it.table, rowId: key, op: 'insert',
-            reason: 'modified_after_import', detail: '该行在导入后又被修改，为避免覆盖后续改动已跳过' });
-        }
-      } else if (it.op === 'update') {
-        if (!cur) {
-          conflicts.push({ idx: idx, table: it.table, rowId: key, op: 'update',
-            reason: 'row_deleted_later', detail: '该行已被后续操作删除，不能直接恢复' });
-        } else if (sameBusiness(cur, it.after)) {
-          actions.push({ idx: idx, type: 'replace', row: cur, before: it.before, key: key });
-        } else if (sameBusiness(cur, it.before)) {
-          actions.push({ idx: idx, type: 'skip', reason: 'already_before' });
-        } else {
-          conflicts.push({ idx: idx, table: it.table, rowId: key, op: 'update',
-            reason: 'modified_after_import', detail: '该行在本批次之后又被修改，为避免覆盖后续更新已跳过' });
-        }
-      } else if (it.op === 'delete') {
-        if (!cur) {
-          actions.push({ idx: idx, type: 'restore', before: it.before, key: key });
-        } else {
-          conflicts.push({ idx: idx, table: it.table, rowId: key, op: 'delete',
-            reason: 'already_restored_or_edited', detail: '该行已被恢复或重新编辑，为避免误删已跳过' });
-        }
-      } else {
-        conflicts.push({ idx: idx, table: it.table, rowId: key, op: it.op,
-          reason: 'unknown_op', detail: '未知操作类型，已跳过' });
-      }
-    });
-    return { actions: actions, conflicts: conflicts };
-  }
-
-  /* ---------------- 本地演示存储 ---------------- */
-
-  function lsKey(kind) { return 'psi_' + kind + '_' + (cid() || 'anon'); }
-  function readLocal(kind) {
-    try { return JSON.parse(W.localStorage.getItem(lsKey(kind)) || '[]'); }
-    catch (e) { return []; }
-  }
-  function writeLocal(kind, arr) {
-    try { W.localStorage.setItem(lsKey(kind), JSON.stringify(arr)); } catch (e) {}
-  }
-
-  function uuidV4() {
-    if (W.crypto && typeof W.crypto.randomUUID === 'function') return W.crypto.randomUUID();
-    var b = new Uint8Array(16);
-    if (W.crypto && W.crypto.getRandomValues) W.crypto.getRandomValues(b);
-    else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
-    b[6] = (b[6] & 0x0f) | 0x40;
-    b[8] = (b[8] & 0x3f) | 0x80;
-    var h = Array.prototype.map.call(b, function (x) { return x.toString(16).padStart(2, '0'); }).join('');
-    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
-  }
-
-  function genId() {
-    // 云端 import_batches.id 是 uuid；即使 cid/sb 暂时不可用，也必须生成合法 UUID。
-    if (!isMock()) return uuidV4();
-    return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-  }
-
-  // 云端列缺失时的降级标记（进程内缓存）
-  var itemsColumnOk = null;
-  var batchIdColumnOk = null;
-
-  function isUndefinedColumn(err, col) {
-    var m = err && (err.message || '') + ' ' + (err.code || '');
-    return new RegExp('column .*' + col + '.*(does not exist|不存在)|42703', 'i').test(m);
-  }
-
-  /* ---------------- 批次 CRUD ---------------- */
-
-  async function createBatch(kind, filename, summary) {
-    var c = cid();
-    var now = new Date().toISOString();
-    var row = {
-      id: genId(),
-      customer_id: c,
-      kind: kind || 'supply',
-      filename: filename || '',
-      total_rows: 0, ok_rows: 0, failed_rows: 0,
-      status: 'processing',
-      summary: summary || {},
-      items: [],
-      created_by: (function(){ var a=actorId(); return a && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a) ? a : null; })(),
-      created_at: now
-    };
-    if (!isMock() && sb() && c) {
-      var payload = Object.assign({}, row);
-      if (itemsColumnOk === false) delete payload.items;
-      var res = await sb().from('import_batches').insert(payload).select('id').single();
-      if (res.error) {
-        if (isUndefinedColumn(res.error, 'items')) {
-          itemsColumnOk = false;
-          delete payload.items;
-          var retry = await sb().from('import_batches').insert(payload).select('id').single();
-          if (retry.error) throw retry.error;
-          row.id = retry.data.id;
-        } else {
-          throw res.error;
-        }
-      } else {
-        row.id = res.data.id;
-        itemsColumnOk = true;
-      }
-    } else {
-      var all = readLocal('batches');
-      all.unshift(row);
-      writeLocal('batches', all);
-    }
-    return row;
-  }
-
-  async function finalizeBatch(id, items, counts) {
-    var c = cid();
-    var summary = Object.assign({}, counts && counts.summary ? counts.summary : {});
-    var patch = {
-      total_rows: counts.total,
-      ok_rows: counts.ok,
-      failed_rows: counts.failed,
-      status: counts.failed > 0 ? 'failed' : 'completed',
-      summary: summary
-    };
-    // 快照同时写入 items 列（0007）与 summary.snapshots（兼容未迁移）
-    summary.snapshots = items || [];
-    if (!isMock() && sb() && c) {
-      var full = Object.assign({ items: items || [] }, patch);
-      if (itemsColumnOk === false) delete full.items;
-      var res = await sb().from('import_batches').update(full).eq('id', id).eq('customer_id', c);
-      if (res.error) {
-        if (isUndefinedColumn(res.error, 'items')) {
-          itemsColumnOk = false;
-          delete full.items;
-          var retry = await sb().from('import_batches').update(full).eq('id', id).eq('customer_id', c);
-          if (retry.error) throw retry.error;
-        } else {
-          throw res.error;
-        }
-      }
-    } else {
-      var all = readLocal('batches');
-      var b = all.find(function (x) { return x.id === id; });
-      if (b) {
-        Object.assign(b, patch);
-        b.items = items || [];
-      }
-      writeLocal('batches', all);
-    }
-    return true;
-  }
-
-  async function listBatches(limit) {
-    var c = cid();
-    if (!isMock() && sb() && c) {
-      var res = await sb().from('import_batches')
-        .select('id,kind,filename,total_rows,ok_rows,failed_rows,status,summary,items,created_at,rolled_back_at,rolled_back_by,rolled_back_note')
-        .eq('customer_id', c)
-        .order('created_at', { ascending: false })
-        .limit(limit || 50);
-      if (res.error) throw res.error;
-      return res.data || [];
-    }
-    return readLocal('batches').slice(0, limit || 50);
-  }
-
-  async function markRolledBack(id, note) {
-    var c = cid();
-    var now = new Date().toISOString();
-    var patch = {
-      status: 'rolled_back',
-      rolled_back_at: now,
-      rolled_back_by: (function(){ var a=actorId(); return a && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a) ? a : null; })(),
-      rolled_back_note: note || ''
-    };
-    if (!isMock() && sb() && c) {
-      var res = await sb().from('import_batches').update(patch).eq('id', id).eq('customer_id', c);
-      if (res.error) throw res.error;
-    } else {
-      var all = readLocal('batches');
-      var b = all.find(function (x) { return x.id === id; });
-      if (b) Object.assign(b, patch);
-      writeLocal('batches', all);
-    }
-    return true;
-  }
-
-  /* ---------------- 审计日志 ---------------- */
-
-  async function audit(action, entity, entityId, payload, batchId) {
-    var c = cid();
-    var row = {
-      customer_id: c,
-      actor_id: (function(){ var a=actorId(); return a && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a) ? a : null; })(),
-      action: action,
-      entity: entity || null,
-      entity_id: entityId != null ? String(entityId) : null,
-      payload: Object.assign({ batch_id: batchId || null }, payload || {})
-    };
-    if (!isMock() && sb() && c) {
-      var full = Object.assign({ batch_id: batchId || null }, row);
-      if (batchIdColumnOk === false) delete full.batch_id;
-      var res = await sb().from('audit_logs').insert(full);
-      if (res.error) {
-        if (isUndefinedColumn(res.error, 'batch_id')) {
-          batchIdColumnOk = false;
-          delete full.batch_id;
-          var retry = await sb().from('audit_logs').insert(full);
-          if (retry.error) console.warn('[audit] 写入失败', retry.error.message);
-        } else {
-          console.warn('[audit] 写入失败', res.error.message);
-        }
-      }
-    } else {
-      var logs = readLocal('audit');
-      logs.unshift(Object.assign({ id: genId(), created_at: new Date().toISOString() }, row));
-      writeLocal('audit', logs.slice(0, 500));
-    }
-    return true;
-  }
-
-  async function listAudit(limit) {
-    var c = cid();
-    if (!isMock() && sb() && c) {
-      var res = await sb().from('audit_logs')
-        .select('id,action,entity,entity_id,payload,created_at,actor_id')
-        .eq('customer_id', c)
-        .order('created_at', { ascending: false })
-        .limit(limit || 50);
-      if (res.error) throw res.error;
-      return res.data || [];
-    }
-    return readLocal('audit').slice(0, limit || 50);
-  }
-
-  var api = {
-    rowKey: rowKey,
-    sameBusiness: sameBusiness,
-    planRollback: planRollback,
-    createBatch: createBatch,
-    finalizeBatch: finalizeBatch,
-    listBatches: listBatches,
-    markRolledBack: markRolledBack,
-    audit: audit,
-    listAudit: listAudit
-  };
-
-  W.PSI = W.PSI || {};
-  W.PSI.batches = api;
-  W.PSI.__batchApi = api;
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = api;
-  }
-})();
-
-</script>
-  <script>
-/* === 内联：psi-sync.js（鉴权/同步适配器） === */
-/**
- * PSI 看板 · 云端鉴权与同步适配器（第一期）
- *
- * 职责：
- *   1. 登录 / 会话恢复 / 退出（Supabase Auth；mock 模式为本地演示）
- *   2. 按 customer_id 拉取云端数据并回填 v3 看板 state
- *   3. 包装 v3 的 save()，防抖把五类数据 upsert 到云端
- *   4. 软删除对账（本地已删除的行在云端标记 deleted_at，不物理删除）
- *   5. dealer 角色只读限制 + 状态条
- *
- * 重要边界：
- *   - mock 模式只在浏览器 localStorage 模拟，不是真实云端，不代表数据已上云。
- *   - 第一期为单编辑器、手动导入；多设备并发编辑的冲突合并、ERP/WMS 同步未实现。
- *   - OCR 图片(gallery)、导入草稿(imDraft)、语言/配置(cfg) 不参与云端同步。
- */
-(function () {
-  'use strict';
-
-  var CFG = window.PSI_CONFIG || {};
-  var MODE = CFG.mode === 'supabase' ? 'supabase' : 'mock';
-  var SESSION_KEY = 'psi_cloud_session_v1';
-  var MOCK_PREFIX = 'psi_cloud_data_v1_';
-  var PUSH_DEBOUNCE = 1200;
-
-  // v3 看板的五类数据与云端表的映射
-  var TABLES = [
-    {
-      key: 'rows', table: 'po_lines',
-      // 复合业务键：SKU + PI + 提单 + 行号 + 柜号 + 船名 + 航次。
-      // 同一 SKU/数量但 PI 不同（或柜号/行号不同）必须是独立 PO 行。
-      // ETD/ETA 属于可修订的船期属性，不放进键，避免改船期时整行被软删重建。
-      ext: function (r) { return poExt(r, true); },
-      legacyExt: function (r) { return poExt(r, false); },
-      cols: function (r) {
-        return {
-          sku: r.sku || null, pi: r.pi || null, bl_no: r.blNo || null,
-          line_no: r.lineNo || null,
-          ctr: r.ctr || null, vessel: r.vessel || null, voyage: r.voyage || null,
-          etd: r.etd || null, eta: r.eta || null,
-          po: num(r.po), loaded: num(r.loaded), sailed: num(r.sailed),
-          arrived: num(r.arrived), customs: num(r.customs), instock: num(r.instock),
-          wholesale: num(r.wholesale), src: r.src || null, note: r.note || null
-        };
-      }
-    },
-    {
-      key: 'dealers', table: 'dealers',
-      ext: function (r) { return String(r.name || '').trim().toLowerCase(); },
-      cols: function (r) {
-        return {
-          name: r.name || '', name_en: r.nameEn || null, state_code: r.stateCode || null,
-          tw: r.tw || null, addr: r.addr || null, tel: r.tel || null,
-          stock: num(r.stock), inbound: num(r.inbound), sold30: num(r.sold30),
-          last_date: r.last || null, status: r.status || 'active', note: r.note || null
-        };
-      }
-    },
-    {
-      key: 'stores', table: 'stores',
-      ext: function (r) { return String(r.name || '').trim().toLowerCase(); },
-      cols: function (r) {
-        return {
-          name: r.name || '', name_en: r.en || null,
-          addr: r.addr || null, state_code: r.stateCode || null
-        };
-      }
-    },
-    {
-      key: 'smove', table: 'allocations',
-      ext: function (r) { return String(r.sku || '') + '|' + String(r.store || ''); },
-      cols: function (r) {
-        return {
-          sku_id: r.sku || null, store_id: r.store || null,
-          alloc: num(r.alloc), stock: num(r.stock), at_date: dayStr(r.at)
-        };
-      }
-    },
-    {
-      key: 'daily', table: 'daily_sales',
-      ext: function (r) { return [dayStr(r.date), r.store, r.sku].join('|'); },
-      cols: function (r) {
-        return {
-          sale_date: dayStr(r.date), store_id: r.store || null,
-          sku_id: r.sku || null, qty: num(r.qty)
-        };
-      }
-    },
-    {
-      // 期初库存：独立于 PO/入库/销售，只作为初始余额参与库存与去化计算。
-      // 业务键 = SKU + 位置类型 + 位置 + 期初日期；同一 SKU/数量但日期或位置不同是不同行。
-      key: 'opening', table: 'opening_stock',
-      ext: function (r) {
-        return [
-          String(r.sku || '').trim().toLowerCase(),
-          String(r.locType || '').trim().toLowerCase(),
-          String(r.locId || '').trim().toLowerCase(),
-          dayStr(r.opDate) || ''
-        ].join('|');
-      },
-      cols: function (r) {
-        return {
-          sku: r.sku || null,
-          loc_type: r.locType || null,
-          loc_id: r.locId || null,
-          qty: num(r.qty),
-          op_date: dayStr(r.opDate),
-          note: r.note || null,
-          batch_id: r.batchId || null
-        };
-      }
-    }
-  ];
-
-  // 仅 mock 模式使用；演示密码不硬编码，由 config.demo.password 提供。
-  var DEMO_ACCOUNTS = [
-    { email: 'customer@demo.local', role: 'customer',
-      customerId: 'demo-customer', displayName: 'AIMA Myanmar（演示客户）' },
-    { email: 'dealer@demo.local', role: 'dealer',
-      customerId: 'demo-customer', dealerId: 'demo-dealer-1', displayName: '演示经销商（只读）' },
-    { email: 'admin@demo.local', role: 'admin',
-      customerId: null, displayName: '平台管理员（演示）' }
-  ];
-
-  var session = null;
-  var activeCustomerId = null;
-  var applyingRemote = false;
-  var pushTimer = null;
-  var dirty = false;                 // 本地有尚未成功推送的改动，自动拉取需避让
-  var refreshTimer = null;          // 定时轮询（云端兜底）
-  var realtimeChannel = null;       // Supabase Realtime 频道
-  var realtimeDebounce = null;
-  var storageHandler = null;        // mock 跨标签页同步
-  var sb = null;
-  var statusEl = null;
-  var gateEl = null;
-
-  function num(v) { var x = Number(v); return Number.isFinite(x) ? x : 0; }
-  // 统一为 YYYY-MM-DD；Date 对象或带时间的 ISO 串都截取日期部分
-  function dayStr(v) {
-    if (v == null || v === '') return null;
-    if (v instanceof Date && !isNaN(v.getTime())) return v.toISOString().slice(0, 10);
-    var s = String(v).trim();
-    return s.length >= 10 ? s.slice(0, 10) : s;
-  }
-  // 业务键规范化：小写、仅保留字母数字，避免空格/连字符差异导致误判
-  function poNorm(v) {
-    return String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9]/g, '');
-  }
-  // full=true 用新复合键；false 用旧的 sku|pi|blNo 键，用于兼容历史云端行
-  function poExt(r, full) {
-    var parts = [r.sku, r.pi, r.blNo];
-    if (full) parts.push(r.lineNo, r.ctr, r.vessel, r.voyage);
-    return parts.map(poNorm).filter(Boolean).join('|');
-  }
-  function uid() {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-  }
-  function hashStr(s) {
-    var h = 5381;
-    for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
-    return 'h' + (h >>> 0).toString(36);
-  }
-  function toast(msg) {
-    if (typeof window.toast === 'function') window.toast(msg);
-    else console.log('[PSI]', msg);
-  }
-
-  // -------------------------------------------------------------------------
-  // 会话
-  // -------------------------------------------------------------------------
-  function saveSession() {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
-  }
-  function clearSession() {
-    session = null; activeCustomerId = null;
-    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-  }
-  function restoreSession() {
-    try {
-      var raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
-      var s = JSON.parse(raw);
-      if (s && s.email) return s;
-    } catch (e) {}
-    return null;
-  }
-
-  // -------------------------------------------------------------------------
-  // Mock 云端（仅浏览器本地，非真实云端）
-  // -------------------------------------------------------------------------
-  function mockKey(customerId) { return MOCK_PREFIX + customerId; }
-  function mockLoad(customerId) {
-    try {
-      var raw = localStorage.getItem(mockKey(customerId));
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
-  }
-  function mockSave(customerId, bundle) {
-    try { localStorage.setItem(mockKey(customerId), JSON.stringify(bundle)); }
-    catch (e) { toast('本地演示存储已满'); }
-  }
-
-  // -------------------------------------------------------------------------
-  // 数据规范化 / 回填
-  // -------------------------------------------------------------------------
-  function normalizeRow(t, r) {
-    var row = Object.assign({}, r);
-    if (!row.id) {
-      // 配货行在 v3 中可能没有 id：用业务键生成稳定 id，避免重复 upsert
-      row.id = t.key === 'smove'
-        ? 'sm_' + hashStr(t.ext(row))
-        : uid();
-    }
-    return row;
-  }
-
-  function hydrateFromBundle(bundle) {
-    if (!bundle) return;
-    TABLES.forEach(function (t) {
-      if (Array.isArray(bundle[t.key])) {
-        window.state[t.key] = bundle[t.key].map(function (r) { return normalizeRow(t, r); });
-      }
-    });
-    if (session && session.role === 'dealer' && session.dealerId) {
-      window.state.dealers = window.state.dealers.filter(function (d) {
-        return d.id === session.dealerId;
-      });
-    }
-    window.state.initialized = true;
-    window.state.updated = new Date().toISOString();
-    applyingRemote = true;
-    try { window.save(); } catch (e) {}
-    applyingRemote = false;
-    if (typeof window.renderAll === 'function') window.renderAll();
-  }
-
-  function currentBundle() {
-    var b = {};
-    TABLES.forEach(function (t) {
-      b[t.key] = (window.state[t.key] || []).map(function (r) { return normalizeRow(t, r); });
-    });
-    b.updatedAt = new Date().toISOString();
-    return b;
-  }
-
-  // -------------------------------------------------------------------------
-  // 批次快照 / 差异比对 / 确认提交 / 按批次回滚
-  //
-  // 口径：
-  //  - 快照只保留业务字段（剔除 id、时间戳、软删标记等易变字段），用于前后比对。
-  //  - 差异按“业务键 ext（external_key）”匹配，ext 缺失时回退 id；
-  //    因此同 SKU/数量但 PI 不同（ext 含 PI/行号/柜号等）会被识别为不同行。
-  //  - 回滚只处理本批次 items：新增行仅在当前仍等于 after 时删除；
-  //    更新行仅在当前仍等于 after 时恢复 before；删除行仅在当前不存在时恢复。
-  //    若后续批次已改动或行已删除，则记为冲突并跳过，绝不按业务键批量删其它批次。
-  // -------------------------------------------------------------------------
-  var VOLATILE_KEYS = ['id', 'syncAt', 'sync_at', 'updated', 'updated_at',
-    'createdAt', 'created_at', 'deleted', 'deletedAt', 'deleted_at',
-    '_lastBatch', '_batchId', 'payload'];
-
-  function cleanBiz(r) {
-    var c = {};
-    Object.keys(r || {}).forEach(function (k) {
-      if (VOLATILE_KEYS.indexOf(k) < 0) c[k] = r[k];
-    });
-    return c;
-  }
-  function bizEqual(a, b) {
-    return JSON.stringify(cleanBiz(a)) === JSON.stringify(cleanBiz(b));
-  }
-  function extOf(t, r) {
-    try { return (t.ext && t.ext(r)) || ''; } catch (e) { return ''; }
-  }
-  function snapshotBundle() {
-    var b = {};
-    TABLES.forEach(function (t) {
-      b[t.key] = (window.state[t.key] || []).map(cleanBiz);
-    });
-    return b;
-  }
-  function diffBundle(before, after) {
-    var items = [];
-    TABLES.forEach(function (t) {
-      var bArr = before[t.key] || [];
-      var aArr = after[t.key] || [];
-      var used = new Array(bArr.length).fill(false);
-      aArr.forEach(function (a) {
-        var idx = -1;
-        var ae = extOf(t, a);
-        if (ae) {
-          for (var i = 0; i < bArr.length; i++) {
-            if (!used[i] && extOf(t, bArr[i]) === ae) { idx = i; break; }
-          }
-        }
-        if (idx < 0 && a.id) {
-          for (var j = 0; j < bArr.length; j++) {
-            if (!used[j] && bArr[j].id === a.id) { idx = j; break; }
-          }
-        }
-        if (idx < 0) {
-          items.push({ table: t.key, op: 'insert', ext: ae || null, before: null, after: cleanBiz(a) });
-        } else {
-          used[idx] = true;
-          var b = bArr[idx];
-          if (!bizEqual(b, a)) {
-            items.push({
-              table: t.key, op: 'update',
-              ext: ae || extOf(t, b) || null,
-              before: cleanBiz(b), after: cleanBiz(a)
-            });
-          }
-        }
-      });
-      bArr.forEach(function (b, i) {
-        if (!used[i]) {
-          items.push({ table: t.key, op: 'delete', ext: extOf(t, b) || null, before: cleanBiz(b), after: null });
-        }
-      });
-    });
-    return items;
-  }
-  function findCurrent(t, arr, it) {
-    if (it.ext) {
-      var hit = arr.find(function (r) { return extOf(t, r) === it.ext; });
-      if (hit) return hit;
-    }
-    var id = (it.after && it.after.id) || (it.before && it.before.id);
-    if (id) {
-      var byId = arr.find(function (r) { return r.id === id; });
-      if (byId) return byId;
-    }
-    return null;
-  }
-  function conflictItem(it, reason, detail) {
-    return { table: it.table, ext: it.ext, op: it.op, reason: reason, detail: detail };
-  }
-  // 提交本地改动并等待云端推送+回拉完成；失败时抛出，调用方不得标记批次完成。
-  async function flushNow() {
-    if (!session) throw new Error('not signed in');
-    var cid = activeCustomerId;
-    if (!cid) throw new Error('no active customer');
-    if (isReadOnly()) throw new Error('readonly role cannot write');
-    if (MODE === 'mock') {
-      mockSave(cid, currentBundle());
-      hydrateFromBundle(mockLoad(cid));
-    } else {
-      await pushToCloud(cid);
-      await pullFromCloud(cid);
-    }
-  }
-  async function rollbackBatch(batchId, note) {
-    if (!window.PSI || !window.PSI.batches) throw new Error('batch module unavailable');
-    var list = await window.__psiBatches().listBatches(200);
-    var batch = list.find(function (b) { return b.id === batchId; });
-    if (!batch) throw new Error('batch not found');
-    var items = (batch.items && batch.items.length)
-      ? batch.items
-      : ((batch.summary && batch.summary.snapshots) || []);
-    var conflicts = [], done = 0, skipped = 0;
-    var ops = {};
-    function ensure(k) {
-      if (!ops[k]) ops[k] = { remove: [], replace: [], restore: [] };
-      return ops[k];
-    }
-    items.forEach(function (it) {
-      var t = TABLES.find(function (x) { return x.key === it.table; });
-      if (!t) return;
-      var arr = window.state[it.table] || [];
-      var cur = findCurrent(t, arr, it);
-      if (it.op === 'insert') {
-        if (!cur) { skipped++; }
-        else if (bizEqual(cur, it.after)) { ensure(it.table).remove.push(cur); done++; }
-        else conflicts.push(conflictItem(it, 'modified_after_import', '该行在本批次之后又被修改，为避免覆盖后续改动已跳过'));
-      } else if (it.op === 'update') {
-        if (!cur) {
-          conflicts.push(conflictItem(it, 'row_deleted_later', '该行已被后续操作删除，不能直接恢复'));
-        } else if (bizEqual(cur, it.after)) {
-          ensure(it.table).replace.push({ cur: cur, before: it.before }); done++;
-        } else if (bizEqual(cur, it.before)) {
-          skipped++;
-        } else {
-          conflicts.push(conflictItem(it, 'modified_after_import', '该行在本批次之后又被修改，为避免覆盖后续更新已跳过'));
-        }
-      } else if (it.op === 'delete') {
-        if (!cur) { ensure(it.table).restore.push(it.before); done++; }
-        else conflicts.push(conflictItem(it, 'already_restored_or_edited', '该行已被恢复或重新编辑，为避免误删已跳过'));
-      }
-    });
-    Object.keys(ops).forEach(function (k) {
-      var arr = window.state[k];
-      if (!arr) return;
-      ops[k].remove.forEach(function (r) {
-        var i = arr.indexOf(r);
-        if (i >= 0) arr.splice(i, 1);
-      });
-      ops[k].replace.forEach(function (rep) {
-        var i = arr.indexOf(rep.cur);
-        if (i < 0) return;
-        // 保留当前行 id（云端主键/本地稳定 id），仅恢复业务字段
-        arr[i] = Object.assign({}, rep.before, { id: rep.cur.id });
-      });
-      ops[k].restore.forEach(function (row) {
-        arr.push(Object.assign({}, row));
-      });
-    });
-    if (window.state) window.state.updated = new Date().toISOString();
-    await flushNow();
-    await window.PSI.batches.markRolledBack(batchId, note || '');
-    await window.__psiBatches().audit('batch_rollback', 'import_batch', batchId, {
-      done: done, skipped: skipped, conflicts: conflicts.length, note: note || ''
-    }, batchId);
-    return { done: done, skipped: skipped, conflicts: conflicts };
-  }
-
-  // -------------------------------------------------------------------------
-  // 云端拉取 / 推送
-  // -------------------------------------------------------------------------
-  function reconstructFromColumns(t, d) {
-    // 兜底：payload 缺失时，把 snake_case 列还原为 v3 字段
-    var r = { id: d.id };
-    if (t.key === 'rows') {
-      r.sku = d.sku; r.pi = d.pi; r.blNo = d.bl_no; r.lineNo = d.line_no; r.ctr = d.ctr;
-      r.vessel = d.vessel; r.voyage = d.voyage; r.etd = d.etd; r.eta = d.eta;
-      r.po = d.po; r.loaded = d.loaded; r.sailed = d.sailed; r.arrived = d.arrived;
-      r.customs = d.customs; r.instock = d.instock; r.wholesale = d.wholesale;
-      r.src = d.src; r.note = d.note;
-    } else if (t.key === 'dealers') {
-      r.name = d.name; r.nameEn = d.name_en; r.stateCode = d.state_code;
-      r.tw = d.tw; r.addr = d.addr; r.tel = d.tel; r.stock = d.stock;
-      r.inbound = d.inbound; r.sold30 = d.sold30; r.last = d.last_date;
-      r.status = d.status; r.note = d.note;
-    } else if (t.key === 'stores') {
-      r.name = d.name; r.en = d.name_en; r.addr = d.addr; r.stateCode = d.state_code;
-    } else if (t.key === 'smove') {
-      r.sku = d.sku_id; r.store = d.store_id; r.alloc = d.alloc;
-      r.stock = d.stock; r.at = d.at_date;
-    } else if (t.key === 'daily') {
-      r.date = d.sale_date; r.store = d.store_id; r.sku = d.sku_id; r.qty = d.qty;
-    } else if (t.key === 'opening') {
-      r.sku = d.sku; r.locType = d.loc_type; r.locId = d.loc_id;
-      r.qty = d.qty; r.opDate = d.op_date; r.note = d.note; r.batchId = d.batch_id;
-    }
-    return r;
-  }
-
-  async function pullFromCloud(customerId) {
-    for (var i = 0; i < TABLES.length; i++) {
-      var t = TABLES[i];
-      var res = await sb
-        .from(t.table)
-        .select('*')
-        .eq('customer_id', customerId)
-        .is('deleted_at', null);
-      if (res.error) throw res.error;
-      window.state[t.key] = (res.data || []).map(function (d) {
-        if (d.payload && typeof d.payload === 'object' && Object.keys(d.payload).length) {
-          return normalizeRow(t, d.payload);
-        }
-        return normalizeRow(t, reconstructFromColumns(t, d));
-      });
-    }
-    if (session.role === 'dealer' && session.dealerId) {
-      window.state.dealers = window.state.dealers.filter(function (d) {
-        return d.id === session.dealerId;
-      });
-    }
-    window.state.initialized = true;
-    window.state.updated = new Date().toISOString();
-    applyingRemote = true;
-    try { window.save(); } catch (e) {}
-    applyingRemote = false;
-    if (typeof window.renderAll === 'function') window.renderAll();
-  }
-
-  async function pushToCloud(customerId) {
-    for (var i = 0; i < TABLES.length; i++) {
-      var t = TABLES[i];
-      var local = (window.state[t.key] || []).map(function (r) { return normalizeRow(t, r); });
-
-      // 先取云端现有行，按 external_key 建立映射。
-      // v3 重新导入同一业务行可能生成新的随机 id，直接按 id upsert 会撞业务唯一索引；
-      // 命中已存在的 external_key 时复用其云端 id，并顺带复活已软删行。
-      var existing = await sb.from(t.table)
-        .select('id,external_key,deleted_at,payload')
-        .eq('customer_id', customerId);
-      if (existing.error) throw existing.error;
-      var extToId = {};
-      var legacyToId = {};
-      (existing.data || []).forEach(function (d) {
-        if (d.external_key) extToId[d.external_key] = d.id;
-        // 历史行可能仍是旧键 sku|pi|blNo；用 payload/列反推旧键，避免改键后被误软删重建
-        if (t.legacyExt) {
-          var p = (d.payload && typeof d.payload === 'object') ? d.payload : {};
-          var lr = {
-            sku: p.sku != null ? p.sku : d.sku,
-            pi: p.pi != null ? p.pi : d.pi,
-            blNo: p.blNo != null ? p.blNo : d.bl_no
-          };
-          var lk = t.legacyExt(lr);
-          if (lk) legacyToId[lk] = d.id;
-        }
-      });
-
-      var resolvedIds = {};
-      var upsertRows = local.map(function (r) {
-        var ext = t.ext(r) || null;
-        var legacy = t.legacyExt ? t.legacyExt(r) : null;
-        var cloudId = (ext && extToId[ext]) || (legacy && legacyToId[legacy]) || r.id;
-        resolvedIds[cloudId] = true;
-        var row = {
-          id: cloudId,
-          customer_id: customerId,
-          external_key: ext,
-          deleted_at: null,
-          payload: r
-        };
-        Object.assign(row, t.cols(r));
-        return row;
-      });
-      if (upsertRows.length) {
-        var up = await sb.from(t.table).upsert(upsertRows, { onConflict: 'id' });
-        if (up.error) throw up.error;
-      }
-
-      // 软删除对账：云端存在但本地已没有的行，标记 deleted_at
-      var missing = (existing.data || []).filter(function (d) {
-        return !resolvedIds[d.id] && !d.deleted_at;
-      });
-      if (missing.length) {
-        var now = new Date().toISOString();
-        // 逐行更新，保留每行各自的原始 payload，仅追加删除标记
-        for (var mi = 0; mi < missing.length; mi++) {
-          var m = missing[mi];
-          var oldPayload = (m.payload && typeof m.payload === 'object') ? m.payload : {};
-          var del = await sb.from(t.table)
-            .update({
-              deleted_at: now,
-              payload: Object.assign({}, oldPayload, { deleted: true, deletedAt: now })
-            })
-            .eq('id', m.id);
-          if (del.error) throw del.error;
-        }
-      }
-    }
-  }
-
-  function isReadOnly() {
-    // 经销商为只读角色：不写入云端，也不覆盖本地 mock 共享数据集
-    return !!(session && session.role === 'dealer');
-  }
-
-  async function pushNow() {
-    if (!session) return;
-    var cid = activeCustomerId;
-    if (!cid) { setStatus('请先选择客户', 'warn'); return; }
-    if (isReadOnly()) { setStatus('经销商只读，不保存', 'ok'); return; }
-    setStatus('同步中…', 'busy');
-    try {
-      if (MODE === 'mock') {
-        mockSave(cid, currentBundle());
-      } else {
-        await pushToCloud(cid);
-      }
-      dirty = false;
-      setStatus('已同步 ' + new Date().toLocaleTimeString(), 'ok');
-    } catch (e) {
-      console.error(e);
-      setStatus('同步失败：' + (e.message || e), 'err');
-      toast('云端同步失败：' + (e.message || e));
-    }
-  }
-
-  function schedulePush() {
-    if (!session || applyingRemote) return;
-    if (isReadOnly()) return;
-    if (MODE !== 'mock' && MODE !== 'supabase') return;
-    dirty = true;
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(pushNow, PUSH_DEBOUNCE);
-  }
-
-  async function syncNow() {
-    if (!session) return;
-    var cid = activeCustomerId;
-    if (!cid) { toast('请先选择客户'); return; }
-    setStatus('同步中…', 'busy');
-    try {
-      if (isReadOnly()) {
-        // 经销商只读：仅重新拉取，不做任何写入
-        if (MODE === 'mock') hydrateFromBundle(mockLoad(cid));
-        else await pullFromCloud(cid);
-        applyRoleView();
-        setStatus('已刷新 ' + new Date().toLocaleTimeString(), 'ok');
-        toast('已刷新');
-        return;
-      }
-      if (MODE === 'mock') {
-        mockSave(cid, currentBundle());
-        hydrateFromBundle(mockLoad(cid));
-      } else {
-        await pushToCloud(cid);
-        await pullFromCloud(cid);
-      }
-      setStatus('已同步 ' + new Date().toLocaleTimeString(), 'ok');
-      toast('同步完成');
-    } catch (e) {
-      console.error(e);
-      setStatus('同步失败：' + (e.message || e), 'err');
-      toast('同步失败：' + (e.message || e));
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // 自动刷新：云端实时订阅 + 定时兜底；mock 用 storage 事件跨标签同步
-  // -------------------------------------------------------------------------
-  // 安全原则：本地存在未成功推送的改动（dirty）或正在回填时，不自动覆盖，
-  // 避免把正在编辑的内容冲掉；下一轮定时/实时事件会再尝试。
-  async function refreshFromCloud(reason) {
-    if (!session || !activeCustomerId) return;
-    if (applyingRemote || dirty) return;
-    if (MODE !== 'supabase') return;
-    try {
-      await pullFromCloud(activeCustomerId);
-      applyRoleView();
-      setStatus('已自动刷新 ' + new Date().toLocaleTimeString(), 'ok');
-    } catch (e) {
-      console.warn('自动刷新失败（' + reason + '）', e);
-    }
-  }
-
-  function unsubscribeRealtime() {
-    if (realtimeChannel && sb) {
-      try { sb.removeChannel(realtimeChannel); } catch (e) {}
-    }
-    realtimeChannel = null;
-    if (realtimeDebounce) { clearTimeout(realtimeDebounce); realtimeDebounce = null; }
-  }
-
-  function subscribeRealtime() {
-    if (MODE !== 'supabase' || !sb || !activeCustomerId) return;
-    unsubscribeRealtime();
-    var channel = sb.channel('psi-live-' + activeCustomerId + '-' + Date.now());
-    TABLES.forEach(function (t) {
-      channel.on('postgres_changes',
-        { event: '*', schema: 'public', table: t.table },
-        function (payload) {
-          var row = (payload && (payload.new || payload.old)) || null;
-          // RLS 已过滤；这里再做一次客户归属双保险（删除事件取 old）。
-          if (row && row.customer_id && row.customer_id !== activeCustomerId) return;
-          if (realtimeDebounce) clearTimeout(realtimeDebounce);
-          realtimeDebounce = setTimeout(function () {
-            refreshFromCloud('realtime');
-          }, 1200);
-        });
-    });
-    channel.subscribe(function (status) {
-      if (status === 'SUBSCRIBED') setStatus('实时已连接', 'ok');
-    });
-    realtimeChannel = channel;
-  }
-
-  function stopAutoRefresh() {
-    if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
-    if (storageHandler && typeof window.removeEventListener === 'function') {
-      window.removeEventListener('storage', storageHandler);
-      storageHandler = null;
-    }
-    unsubscribeRealtime();
-  }
-
-  function startAutoRefresh() {
-    stopAutoRefresh();
-    dirty = false;
-
-    if (MODE === 'supabase') {
-      // 60 秒兜底轮询：实时订阅断线、漏事件或标签页切回时仍能拿到最新数据。
-      refreshTimer = setInterval(function () {
-        if (document.visibilityState === 'visible') refreshFromCloud('timer');
-      }, 60000);
-      subscribeRealtime();
-    } else {
-      // mock 模式：同一浏览器另一个标签页写入后，本页自动重载（仅演示）。
-      storageHandler = function (e) {
-        if (!e.key || e.key.indexOf(MOCK_PREFIX) !== 0) return;
-        if (applyingRemote || dirty) return;
-        if (e.key === MOCK_PREFIX + activeCustomerId) {
-          var bundle = mockLoad(activeCustomerId);
-          if (bundle) {
-            applyingRemote = true;
-            try { hydrateFromBundle(bundle); } finally { applyingRemote = false; }
-            if (typeof window.renderAll === 'function') window.renderAll();
-          }
-        }
-      };
-      if (typeof window.addEventListener === 'function') {
-        window.addEventListener('storage', storageHandler);
-      }
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // 登录 / 退出
-  // -------------------------------------------------------------------------
-  async function loadProfile(userId) {
-    var res = await sb.from('profiles').select('*').eq('id', userId).single();
-    if (res.error) throw res.error;
-    var p = res.data || {};
-    return {
-      email: session.email,
-      role: p.role || 'customer',
-      customerId: p.customer_id || null,
-      dealerId: p.dealer_id || null,
-      displayName: p.display_name || session.email
-    };
-  }
-
-  function applyRoleView() {
-    document.body.classList.toggle('role-dealer', session && session.role === 'dealer');
-    if (session && session.role === 'dealer' && typeof window.showTab === 'function') {
-      try { window.showTab('wholesale'); } catch (e) {}
-    }
-  }
-
-  async function afterLogin() {
-    applyRoleView();
-    if (session.role === 'admin' && !session.customerId) {
-      await showCustomerPicker();
-      return;
-    }
-    activeCustomerId = session.customerId;
-    saveSession();
-    hideGate();
-    renderStatusBar();
-    if (MODE === 'mock') {
-      var bundle = mockLoad(activeCustomerId);
-      // 本地演示没有真实的经销商账号映射：若指定 dealerId 不存在，
-      // 取第一条经销商作为演示渠道（仅 mock；云端严格按 profile.dealer_id 过滤）。
-      if (session.role === 'dealer') {
-        var dealerPool = bundle && Array.isArray(bundle.dealers) ? bundle.dealers : window.state.dealers;
-        if (dealerPool && dealerPool.length &&
-            !dealerPool.some(function (d) { return d.id === session.dealerId; })) {
-          session.dealerId = dealerPool[0].id;
-          saveSession();
-        }
-      }
-      if (bundle) hydrateFromBundle(bundle);
-      else { mockSave(activeCustomerId, currentBundle()); }
-    } else {
-      setStatus('加载云端数据…', 'busy');
-      await pullFromCloud(activeCustomerId);
-    }
-    setStatus(MODE === 'mock' ? '演示模式（本地）' : '已连接云端', 'ok');
-    startAutoRefresh();
-    // 登录/切换客户后加载导入批次与审计日志（由主页面提供）
-    if (typeof window.loadBatches === 'function') {
-      try { await window.loadBatches(); } catch (e) { console.warn('loadBatches failed', e); }
-    }
-  }
-
-  async function loginWith(email, password) {
-    if (MODE === 'mock') {
-      var acc = DEMO_ACCOUNTS.find(function (a) { return a.email === email; }) || {
-        email: email, role: 'customer', customerId: 'demo-customer',
-        displayName: email
-      };
-      session = {
-        email: acc.email, role: acc.role, customerId: acc.customerId,
-        dealerId: acc.dealerId || null, displayName: acc.displayName,
-        mock: true
-      };
-      await afterLogin();
-      return;
-    }
-    if (!sb) throw new Error('Supabase 客户端未加载（检查网络或 config.js）');
-    var res = await sb.auth.signInWithPassword({ email: email, password: password });
-    if (res.error) throw res.error;
-    session = { email: email, id: res.data.user.id, userId: res.data.user.id };
-    var profile = await loadProfile(res.data.user.id);
-    session = Object.assign({ email: email, id: res.data.user.id, userId: res.data.user.id }, profile);
-    if (session.role === 'customer' && !session.customerId) {
-      throw new Error('该账号尚未分配客户（customer_id），请联系管理员初始化。');
-    }
-    await afterLogin();
-  }
-
-  async function logout() {
-    try { if (MODE === 'supabase' && sb) await sb.auth.signOut(); } catch (e) {}
-    stopAutoRefresh();
-    dirty = false;
-    clearSession();
-    document.body.classList.remove('role-dealer');
-    if (window.state) {
-      TABLES.forEach(function (t) { window.state[t.key] = []; });
-      window.state.initialized = false;
-      try { window.save(); } catch (e) {}
-      if (typeof window.renderAll === 'function') window.renderAll();
-    }
-    showGate();
-  }
-
-  // -------------------------------------------------------------------------
-  // 管理员客户选择
-  // -------------------------------------------------------------------------
-  async function showCustomerPicker() {
-    var res = await sb.from('customers').select('id,name,code,status').order('name');
-    if (res.error) throw res.error;
-    var list = res.data || [];
-    if (!list.length) {
-      setGateError('没有可选择的客户，请先运行初始化脚本创建客户。');
-      return;
-    }
-    gateEl.querySelector('#psi-login-form').style.display = 'none';
-    var picker = gateEl.querySelector('#psi-picker');
-    picker.style.display = 'block';
-    var sel = picker.querySelector('select');
-    sel.innerHTML = '';
-    list.forEach(function (c) {
-      var o = document.createElement('option');
-      o.value = c.id;
-      o.textContent = c.name + (c.code ? '（' + c.code + '）' : '');
-      sel.appendChild(o);
-    });
-    picker.querySelector('button').onclick = async function () {
-      activeCustomerId = sel.value;
-      session.customerId = activeCustomerId;
-      saveSession();
-      hideGate();
-      renderStatusBar();
-      setStatus('加载云端数据…', 'busy');
-      await pullFromCloud(activeCustomerId);
-      setStatus('已连接云端', 'ok');
-      startAutoRefresh();
-    };
-  }
-
-  // -------------------------------------------------------------------------
-  // UI
-  // -------------------------------------------------------------------------
-  function injectStyles() {
-    var css = [
-      '#psi-gate{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;}',
-      '#psi-gate .psi-card{background:#fff;border-radius:14px;padding:28px 30px;width:min(440px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}',
-      '#psi-gate h2{margin:0 0 6px;font-size:20px;color:#0f172a;}',
-      '#psi-gate .psi-sub{color:#64748b;font-size:13px;margin-bottom:18px;line-height:1.6;}',
-      '#psi-gate label{display:block;font-size:12px;color:#475569;margin:12px 0 4px;}',
-      '#psi-gate input,#psi-gate select{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;}',
-      '#psi-gate .psi-btn{width:100%;margin-top:18px;padding:11px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer;}',
-      '#psi-gate .psi-btn:disabled{opacity:.6;cursor:wait;}',
-      '#psi-gate .psi-err{color:#dc2626;font-size:13px;margin-top:10px;min-height:18px;}',
-      '#psi-gate .psi-demo{margin-top:16px;border-top:1px dashed #e2e8f0;padding-top:14px;}',
-      '#psi-gate .psi-demo b{font-size:12px;color:#475569;}',
-      '#psi-gate .psi-demo button{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;cursor:pointer;font-size:12.5px;color:#334155;}',
-      '#psi-gate .psi-demo button:hover{border-color:#2563eb;background:#eff6ff;}',
-      '#psi-gate .psi-mode{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;margin-bottom:10px;}',
-      '#psi-gate .psi-mode.mock{background:#fef3c7;color:#92400e;}',
-      '#psi-gate .psi-mode.cloud{background:#dcfce7;color:#166534;}',
-      '#psi-status{position:fixed;right:14px;bottom:14px;z-index:99998;display:flex;align-items:center;gap:8px;background:#0f172a;color:#e2e8f0;font-size:12px;padding:8px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:system-ui,sans-serif;}',
-      '#psi-status .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;}',
-      '#psi-status.ok .dot{background:#22c55e;}',
-      '#psi-status.busy .dot{background:#f59e0b;animation:psiPulse 1s infinite;}',
-      '#psi-status.err .dot{background:#ef4444;}',
-      '#psi-status button{border:0;background:transparent;color:#93c5fd;cursor:pointer;font-size:12px;padding:0 4px;}',
-      '@keyframes psiPulse{50%{opacity:.3;}}',
-      '#psi-mock-ribbon{position:fixed;left:0;right:0;top:0;z-index:99997;background:#f59e0b;color:#1f2937;font-size:12px;line-height:1.5;text-align:center;padding:5px 12px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);}',
-      'body.psi-mock-mode{padding-top:30px;}',
-      '#psi-dealer-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:99997;background:#fef3c7;color:#92400e;font-size:13px;padding:8px 16px;text-align:center;font-family:system-ui,sans-serif;}',
-      'body.role-dealer #psi-dealer-banner{display:block;}',
-      'body.role-dealer .edit-only{display:none!important;}',
-      'body.role-dealer table input,body.role-dealer table select,body.role-dealer table button{pointer-events:none;}',
-      'body.role-dealer [data-tab="supply"],body.role-dealer [data-tab="retail"],body.role-dealer [data-tab="import"]{display:none!important;}'
-    ].join('\n');
-    var style = document.createElement('style');
-    style.textContent = css;
-    document.head.appendChild(style);
-  }
-
-  function buildGate() {
-    gateEl = document.createElement('div');
-    gateEl.id = 'psi-gate';
-    var modeLabel = MODE === 'mock'
-      ? '<span class="psi-mode mock">本地演示模式 · 非真实云端</span>'
-      : '<span class="psi-mode cloud">Supabase 云端模式</span>';
-    gateEl.innerHTML =
-      '<div class="psi-card">' +
-      '<h2>PSI 库存看板</h2>' +
-      '<div class="psi-sub">客户账号登录，数据按客户 / 经销商隔离。第一期以手动导入为主。</div>' +
-      modeLabel +
-      '<form id="psi-login-form">' +
-      '<label>邮箱</label><input id="psi-email" type="email" autocomplete="username" placeholder="name@company.com">' +
-      '<label>密码</label><input id="psi-password" type="password" autocomplete="current-password" placeholder="••••••••">' +
-      '<button class="psi-btn" id="psi-login-btn" type="submit">登录</button>' +
-      '<div class="psi-err" id="psi-err"></div>' +
-      '</form>' +
-      '<div id="psi-picker" style="display:none">' +
-      '<label>选择要查看的客户</label>' +
-      '<select id="psi-customer-select"></select>' +
-      '<button class="psi-btn" id="psi-picker-btn" type="button">进入看板</button>' +
-      '<div class="psi-err" id="psi-picker-err"></div>' +
-      '</div>' +
-      (MODE === 'mock'
-        ? '<div class="psi-demo"><b>演示账号（点击填充，仅本地模拟）</b>' +
-          DEMO_ACCOUNTS.map(function (a) {
-            return '<button type="button" data-email="' + a.email + '">' +
-              a.displayName + ' · ' + a.email + '</button>';
-          }).join('') + '</div>'
-        : '<div class="psi-demo"><b>测试账号由初始化脚本创建</b><br>见 README「测试账号」。</div>') +
-      '</div>';
-    document.body.appendChild(gateEl);
-
-    var form = gateEl.querySelector('#psi-login-form');
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var btn = gateEl.querySelector('#psi-login-btn');
-      btn.disabled = true;
-      setGateError('');
-      try {
-        await loginWith(
-          gateEl.querySelector('#psi-email').value.trim(),
-          gateEl.querySelector('#psi-password').value
-        );
-      } catch (err) {
-        setGateError(err.message || String(err));
-      } finally {
-        btn.disabled = false;
-      }
-    });
-    gateEl.querySelectorAll('.psi-demo button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        gateEl.querySelector('#psi-email').value = b.dataset.email;
-        gateEl.querySelector('#psi-password').value =
-          (CFG.demo && CFG.demo.password) || '';
-      });
-    });
-  }
-
-  function setGateError(msg) {
-    var el = gateEl && gateEl.querySelector('#psi-err');
-    if (el) el.textContent = msg || '';
-  }
-  function hideGate() { if (gateEl) gateEl.style.display = 'none'; }
-  function showGate() {
-    if (gateEl) {
-      gateEl.style.display = 'flex';
-      gateEl.querySelector('#psi-login-form').style.display = 'block';
-      gateEl.querySelector('#psi-picker').style.display = 'none';
-    }
-  }
-
-  function renderStatusBar() {
-    if (!statusEl) {
-      statusEl = document.createElement('div');
-      statusEl.id = 'psi-status';
-      document.body.appendChild(statusEl);
-    }
-    var roleText = { admin: '管理员', customer: '客户', dealer: '经销商' }[session.role] || '';
-    statusEl.innerHTML =
-      '<span class="dot"></span><span id="psi-status-text">未连接</span>' +
-      '<button id="psi-sync-btn" title="立即同步">同步</button>' +
-      '<button id="psi-logout-btn" title="退出登录">退出</button>';
-    statusEl.querySelector('#psi-sync-btn').onclick = syncNow;
-    statusEl.querySelector('#psi-logout-btn').onclick = logout;
-  }
-  function setStatus(text, cls) {
-    if (!statusEl) return;
-    statusEl.className = cls || '';
-    var el = statusEl.querySelector('#psi-status-text');
-    if (el) el.textContent = text;
-  }
-
-  function addDealerBanner() {
-    var b = document.createElement('div');
-    b.id = 'psi-dealer-banner';
-    b.textContent = '经销商只读视图：仅显示您的渠道库存与进货数据；如需门店零售/配货明细，请联系客户管理员。';
-    document.body.appendChild(b);
-  }
-
-  function addMockRibbon() {
-    if (MODE !== 'mock') return;
-    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
-    if (document.getElementById('psi-mock-ribbon')) return;
-    var b = document.createElement('div');
-    b.id = 'psi-mock-ribbon';
-    b.textContent = '演示模式：数据仅保存在当前浏览器（localStorage），未上传云端，不代表真实客户数据。';
-    if (document.body && typeof document.body.appendChild === 'function') {
-      document.body.appendChild(b);
-    }
-    if (document.body && document.body.classList) {
-      document.body.classList.add('psi-mock-mode');
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // 启动
-  // -------------------------------------------------------------------------
-  async function boot() {
-    injectStyles();
-    addDealerBanner();
-    addMockRibbon();
-    buildGate();
-
-    // 包装 v3 的 save：本地写入后防抖同步
-    if (typeof window.save === 'function') {
-      var origSave = window.save;
-      window.save = function () {
-        var r = origSave.apply(this, arguments);
-        schedulePush();
-        return r;
-      };
-    }
-
-    if (MODE === 'supabase') {
-      if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) {
-        setGateError('未配置 SUPABASE_URL / SUPABASE_ANON_KEY，请复制 config.example.js 为 config.js 并填写。');
-        return;
-      }
-      if (!window.supabase) {
-        setGateError('Supabase 客户端未加载（可能离线或 CDN 被拦截）。');
-        return;
-      }
-      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
-        auth: { persistSession: true, autoRefreshToken: true }
-      });
-
-      var saved = restoreSession();
-      if (saved && saved.email) {
-        try {
-          var userRes = await sb.auth.getUser();
-          if (userRes.data && userRes.data.user) {
-            session = Object.assign({}, saved, { id: userRes.data.user.id, userId: userRes.data.user.id });
-            var profile = await loadProfile(userRes.data.user.id);
-            session = Object.assign({}, saved, { id: userRes.data.user.id, userId: userRes.data.user.id }, profile);
-            if (session.role === 'admin' && !session.customerId) {
-              await showCustomerPicker();
-              return;
-            }
-            activeCustomerId = session.customerId;
-            saveSession();
-            hideGate();
-            renderStatusBar();
-            setStatus('加载云端数据…', 'busy');
-            await pullFromCloud(activeCustomerId);
-            applyRoleView();
-            setStatus('已连接云端', 'ok');
-            startAutoRefresh();
-            return;
-          }
-        } catch (e) {
-          console.warn('会话恢复失败', e);
-          clearSession();
-        }
-      }
-      showGate();
-      return;
-    }
-
-    // mock 模式：自动登录演示客户（可在登录页切换账号）
-    var savedMock = restoreSession();
-    if (savedMock) {
-      session = savedMock;
-      activeCustomerId = session.customerId;
-      hideGate();
-      renderStatusBar();
-      var bundle = mockLoad(activeCustomerId);
-      if (session.role === 'dealer') {
-        var pool = bundle && Array.isArray(bundle.dealers) ? bundle.dealers : window.state.dealers;
-        if (pool && pool.length && !pool.some(function (d) { return d.id === session.dealerId; })) {
-          session.dealerId = pool[0].id;
-          saveSession();
-        }
-      }
-      if (bundle) hydrateFromBundle(bundle);
-      else mockSave(activeCustomerId, currentBundle());
-      applyRoleView();
-      setStatus('演示模式（本地）', 'ok');
-      startAutoRefresh();
-    } else {
-      // 不自动登录，展示账号选择；v3 已在本地生成示例数据，登录后会写入 mock 云端
-      showGate();
-    }
-  }
-
-  // 暴露调试接口
-  var __existingBatches = window.PSI && window.PSI.batches;
-  window.PSI = window.PSI || {};
-  Object.assign(window.PSI, {
-    mode: MODE,
-    login: loginWith,
-    logout: logout,
-    syncNow: syncNow,
-    refreshNow: function () { return refreshFromCloud('manual'); },
-    getSession: function () { return session; },
-    getCustomerId: function () { return activeCustomerId; },
-    // 供批次/审计模块使用的底层句柄（仅公开 anon 客户端与当前会话，不含任何密钥）
-    db: {
-      sb: function () { return sb; },
-      cid: function () { return activeCustomerId; },
-      session: function () { return session; },
-      mode: MODE,
-      isMock: function () { return MODE === 'mock'; },
-      isReadOnly: isReadOnly,
-      push: function (cid) { return pushToCloud(cid || activeCustomerId); },
-      pull: function (cid) { return pullFromCloud(cid || activeCustomerId); },
-      snapshot: snapshotBundle,
-      diff: diffBundle,
-      flush: flushNow,
-      rollbackBatch: rollbackBatch,
-      cleanBiz: cleanBiz,
-      bizEqual: bizEqual,
-      extOf: extOf
-    }
-  });
-  if (__existingBatches) window.PSI.batches = __existingBatches;
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
-
-</script>
+  <script src="js/psi-batches.js"></script>
+  <script src="js/psi-sync.js"></script>
 </body>
 </html>
