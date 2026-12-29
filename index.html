@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIMA MYANMAR · PSI DASHBOARD</title>
+<title>PSI_BUILD_20261229_AVAIL · AIMA MYANMAR · PSI DASHBOARD</title>
 <style>
 /* SECTION: tokens */
 *,*::before,*::after{box-sizing:border-box}
@@ -1493,7 +1493,9 @@ function applyLang(){
 function buildKpis(){
   var box=$("#kpis");box.innerHTML="";
   var defs=KDEF(),titles=DICT[LANG].rowTitles||["",""];
-  [defs.slice(0,8),defs.slice(8)].forEach(function(group,gi){
+  var agentDefs=defs.filter(function(d){return d[4]!=="dealerstock"&&d[4]!=="ibdso"&&d[4]!=="avgstore";});
+  var terminalDefs=defs.filter(function(d){return d[4]==="dealerstock"||d[4]==="ibdso"||d[4]==="avgstore";});
+  [agentDefs,terminalDefs].forEach(function(group,gi){
     var wrap=ce("div","kpi-block");
     var h=ce("div","kpi-row-title");
     h.textContent=titles[gi]||"";
