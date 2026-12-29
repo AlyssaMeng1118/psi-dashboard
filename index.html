@@ -1237,6 +1237,14 @@ function __psiBatches(){
   }
   return window.PSI.batches;
 }
+function __psiDb(){
+  if(!window.PSI||!window.PSI.db){
+    var e=new Error("云端数据模块未初始化：PSI.db 为空。请确认最新 index.html 已部署并强制刷新。");
+    e.code="DB_MODULE_MISSING";
+    throw e;
+  }
+  return window.PSI.db;
+}
 function toast(m){var e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast._i);toast._i=setTimeout(function(){e.classList.remove("on")},2800);}
 function newRow(){var r={id:uid("s"),sku:"",pi:"",blNo:"",lineNo:"",ctr:"",vessel:"",voyage:"",etd:"",eta:"",note:"",src:"manual",syncAt:"",updated:today(),docs:[]};
   SUP_K.forEach(function(k){r[k]=0;});return r;}
@@ -3305,14 +3313,14 @@ async function applyImport(){
   if(!valid.length){toast(T("t.noValid"));return;}
   imApplying=true;
   var mode=pendImp.mode,fname=currentImportFilename(),batch=null;
-  var before=PSI.db.snapshot();
+  var before=__psiDb().snapshot();
   try{
     var counts=mutateImportRows(mode,valid);
     state.updated=today();
     batch=await window.__psiBatches().createBatch(mode,fname,{source:"manual_import",add:counts.add,upd:counts.upd});
-    await PSI.db.flush();
-    var after=PSI.db.snapshot();
-    var items=PSI.db.diff(before,after);
+    await __psiDb().flush();
+    var after=__psiDb().snapshot();
+    var items=__psiDb().diff(before,after);
     await window.__psiBatches().finalizeBatch(batch.id,items,{
       total:valid.length,ok:counts.add+counts.upd,failed:0,
       summary:{add:counts.add,upd:counts.upd,changed:items.length}
@@ -3333,14 +3341,14 @@ async function applyImport(){
 async function commitDeletion(label,removeFn,entity,entityId){
   if(imApplying)return;
   imApplying=true;
-  var before=PSI.db.snapshot(),batch=null;
+  var before=__psiDb().snapshot(),batch=null;
   try{
     removeFn();
     state.updated=today();
-    var after=PSI.db.snapshot();
-    var items=PSI.db.diff(before,after);
+    var after=__psiDb().snapshot();
+    var items=__psiDb().diff(before,after);
     batch=await window.__psiBatches().createBatch("delete",label,{entity:entity,entityId:entityId,deleted:items.length});
-    await PSI.db.flush();
+    await __psiDb().flush();
     await window.__psiBatches().finalizeBatch(batch.id,items,{
       total:items.length,ok:items.length,failed:0,
       summary:{entity:entity,entityId:entityId,deleted:items.length}
@@ -3451,7 +3459,7 @@ function bindBatchUI(){
       if(!window.confirm(T("rollbackConfirm")))return;
       btn.disabled=true;
       try{
-        var res=await PSI.db.rollbackBatch(id,"");
+        var res=await __psiDb().rollbackBatch(id,"");
         window.__rbConflicts={id:id,conflicts:res.conflicts||[]};
         toast(TT("rollbackDone",{done:res.done,skipped:res.skipped,conflicts:(res.conflicts||[]).length}));
         renderAll();loadBatches();
@@ -3667,14 +3675,14 @@ function renderOpBalance(){
 async function opCommit(label,mutate,entity,entityId,auditAction,auditPayload,toastKey){
   if(imApplying)return;
   imApplying=true;
-  var before=PSI.db.snapshot(),batch=null;
+  var before=__psiDb().snapshot(),batch=null;
   try{
     batch=await window.__psiBatches().createBatch("opening",label,{entity:entity,entityId:entityId});
     mutate(batch.id);
     state.updated=today();
-    var after=PSI.db.snapshot();
-    var items=PSI.db.diff(before,after);
-    await PSI.db.flush();
+    var after=__psiDb().snapshot();
+    var items=__psiDb().diff(before,after);
+    await __psiDb().flush();
     await window.__psiBatches().finalizeBatch(batch.id,items,{
       total:items.length,ok:items.length,failed:0,
       summary:{entity:entity,entityId:entityId,changed:items.length}
