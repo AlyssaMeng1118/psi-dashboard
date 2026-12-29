@@ -4350,6 +4350,7 @@ setTimeout(function(){
 </script>
   <script>
 /* === 内联：psi-batches.js（导入批次/回滚/审计） === */
+window.PSI = window.PSI || {};
 /* =============================================================================
  * psi-batches.js — 导入批次、可回滚快照、审计日志
  *
@@ -5751,7 +5752,8 @@ setTimeout(function(){
 
   // 暴露调试接口
   var __existingBatches = window.PSI && window.PSI.batches;
-  window.PSI = Object.assign(window.PSI || {}, {
+  window.PSI = window.PSI || {};
+  Object.assign(window.PSI, {
     mode: MODE,
     login: loginWith,
     logout: logout,
