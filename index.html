@@ -4469,6 +4469,12 @@ window.PSI = window.PSI || {};
   }
 
   function genId() {
+    // 云端 import_batches.id 是 uuid；本地演示仍保留可读的 b 前缀。
+    if (!isMock() && sb() && cid()) {
+      try {
+        if (W.crypto && typeof W.crypto.randomUUID === 'function') return W.crypto.randomUUID();
+      } catch (e) {}
+    }
     return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
   }
 
@@ -4495,7 +4501,7 @@ window.PSI = window.PSI || {};
       status: 'processing',
       summary: summary || {},
       items: [],
-      created_by: actorId(),
+      created_by: (function(){ var a=actorId(); return a && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a) ? a : null; })(),
       created_at: now
     };
     if (!isMock() && sb() && c) {
@@ -4582,7 +4588,7 @@ window.PSI = window.PSI || {};
     var patch = {
       status: 'rolled_back',
       rolled_back_at: now,
-      rolled_back_by: actorId(),
+      rolled_back_by: (function(){ var a=actorId(); return a && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a) ? a : null; })(),
       rolled_back_note: note || ''
     };
     if (!isMock() && sb() && c) {
@@ -4603,7 +4609,7 @@ window.PSI = window.PSI || {};
     var c = cid();
     var row = {
       customer_id: c,
-      actor_id: actorId(),
+      actor_id: (function(){ var a=actorId(); return a && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a) ? a : null; })(),
       action: action,
       entity: entity || null,
       entity_id: entityId != null ? String(entityId) : null,
