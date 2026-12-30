@@ -181,7 +181,7 @@
       var raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return null;
       var s = JSON.parse(raw);
-      if (s && s.email) return s;
+      if (s && s.email && s.role !== 'guest') return s;
     } catch (e) {}
     return null;
   }
@@ -230,7 +230,7 @@
     window.state.initialized = true;
     window.state.updated = new Date().toISOString();
     applyingRemote = true;
-    try { window.save(); } catch (e) {}
+    try { if (!isReadOnly()) window.save(); } catch (e) {}
     applyingRemote = false;
     if (typeof window.renderAll === 'function') window.renderAll();
   }
@@ -468,7 +468,7 @@
     window.state.initialized = true;
     window.state.updated = new Date().toISOString();
     applyingRemote = true;
-    try { window.save(); } catch (e) {}
+    try { if (!isReadOnly()) window.save(); } catch (e) {}
     applyingRemote = false;
     if (typeof window.renderAll === 'function') window.renderAll();
   }
@@ -546,12 +546,30 @@
   }
 
   function isReadOnly() {
-    // 经销商为只读角色：不写入云端，也不覆盖本地 mock 共享数据集
-    return !!(session && session.role === 'dealer');
+    // 当前阶段仅 admin（你）和 customer（国代）可录入；未登录、访客、经销商均只读。
+    if (!session || session.role === 'guest' || session.role === 'dealer') return true;
+    return !(session.role === 'admin' || session.role === 'customer');
+  }
+
+  function assertEditable(action) {
+    if (!canEdit()) {
+      var msg = isGuest() ? '访客模式仅可查看，不能' + action + '。' : '当前账号为只读账号，不能' + action + '。';
+      try { toast(msg); } catch (e) {}
+      throw new Error(msg);
+    }
+  }
+
+  function isGuest() {
+    return !session || session.role === 'guest';
+  }
+
+  function canEdit() {
+    return !isReadOnly() && !isGuest();
   }
 
   async function pushNow() {
     if (!session) return;
+    assertEditable('保存数据');
     var cid = activeCustomerId;
     if (!cid) { setStatus('请先选择客户', 'warn'); return; }
     if (isReadOnly()) { setStatus('经销商只读，不保存', 'ok'); return; }
@@ -582,6 +600,7 @@
 
   async function syncNow() {
     if (!session) return;
+    assertEditable('同步或修改数据');
     var cid = activeCustomerId;
     if (!cid) { toast('请先选择客户'); return; }
     setStatus('同步中…', 'busy');
@@ -716,9 +735,18 @@
   }
 
   function applyRoleView() {
+    var readonly = isReadOnly();
     document.body.classList.toggle('role-dealer', session && session.role === 'dealer');
-    if (session && session.role === 'dealer' && typeof window.showTab === 'function') {
-      try { window.showTab('wholesale'); } catch (e) {}
+    document.body.classList.toggle('readonly', readonly);
+    document.body.classList.toggle('guest', isGuest());
+    if (readonly && typeof window.showTab === 'function') {
+      try {
+        var current = window.state && window.state.tab;
+        if (current === 'import' || current === 'opening') window.showTab('overview');
+      } catch (e) {}
+    }
+    if (typeof window.applyPsiReadonly === 'function') {
+      try { window.applyPsiReadonly(readonly); } catch (e) {}
     }
   }
 
@@ -758,7 +786,36 @@
     }
   }
 
-  async function loginWith(email, password) {
+  async function enterGuest() {
+    session = {
+      email: 'guest@psi.local',
+      role: 'guest',
+      customerId: activeCustomerId || (CFG && CFG.guestCustomerId) || '',
+      displayName: '访客模式',
+      guest: true
+    };
+    // 访客不保存登录会话，刷新后仍回到登录页。
+    clearSession();
+    activeCustomerId = session.customerId;
+    if (!activeCustomerId) {
+      throw new Error('未配置访客可查看的客户（guestCustomerId）');
+    }
+    hideGate();
+    renderStatusBar();
+    applyRoleView();
+    setStatus('访客只读模式', 'ok');
+    if (MODE === 'supabase') {
+      await pullFromCloud(activeCustomerId);
+    } else {
+      var bundle = mockLoad(activeCustomerId);
+      if (bundle) hydrateFromBundle(bundle);
+      else if (!isReadOnly()) mockSave(activeCustomerId, currentBundle());
+    }
+    startAutoRefresh();
+    applyRoleView();
+  }
+
+async function loginWith(email, password) {
     if (MODE === 'mock') {
       var acc = DEMO_ACCOUNTS.find(function (a) { return a.email === email; }) || {
         email: email, role: 'customer', customerId: 'demo-customer',
@@ -781,6 +838,9 @@
     if (session.role === 'customer' && !session.customerId) {
       throw new Error('该账号尚未分配客户（customer_id），请联系管理员初始化。');
     }
+    if (session.role !== 'admin' && session.role !== 'customer') {
+      throw new Error('当前阶段仅开放管理员和国代口径账号；如需查看，请使用访客模式。');
+    }
     await afterLogin();
   }
 
@@ -789,11 +849,11 @@
     stopAutoRefresh();
     dirty = false;
     clearSession();
-    document.body.classList.remove('role-dealer');
+    document.body.classList.remove('role-dealer','readonly','guest');
     if (window.state) {
       TABLES.forEach(function (t) { window.state[t.key] = []; });
       window.state.initialized = false;
-      try { window.save(); } catch (e) {}
+      if (!isReadOnly()) { try { window.save(); } catch (e) {} }
       if (typeof window.renderAll === 'function') window.renderAll();
     }
     showGate();
@@ -847,6 +907,8 @@
       '#psi-gate input,#psi-gate select{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;}',
       '#psi-gate .psi-btn{width:100%;margin-top:18px;padding:11px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer;}',
       '#psi-gate .psi-btn:disabled{opacity:.6;cursor:wait;}',
+      '#psi-gate .psi-btn-secondary{background:#fff;color:#334155;border:1px solid #cbd5e1;margin-left:0;margin-top:10px;}',
+      '#psi-gate .psi-btn-secondary:hover{background:#f8fafc;}',
       '#psi-gate .psi-err{color:#dc2626;font-size:13px;margin-top:10px;min-height:18px;}',
       '#psi-gate .psi-demo{margin-top:16px;border-top:1px dashed #e2e8f0;padding-top:14px;}',
       '#psi-gate .psi-demo b{font-size:12px;color:#475569;}',
@@ -884,12 +946,13 @@
     gateEl.innerHTML =
       '<div class="psi-card">' +
       '<h2>PSI 库存看板</h2>' +
-      '<div class="psi-sub">客户账号登录，数据按客户 / 经销商隔离。第一期以手动导入为主。</div>' +
+      '<div class="psi-sub">当前仅开放管理员和国代口径账号编辑；访客可免登录只读查看，不能录入或修改数据。</div>' +
       modeLabel +
       '<form id="psi-login-form">' +
       '<label>邮箱</label><input id="psi-email" type="email" autocomplete="username" placeholder="name@company.com">' +
       '<label>密码</label><input id="psi-password" type="password" autocomplete="current-password" placeholder="••••••••">' +
       '<button class="psi-btn" id="psi-login-btn" type="submit">登录</button>' +
+      ((MODE === 'mock' || (CFG && CFG.guestCustomerId)) ? '<button class="psi-btn psi-btn-secondary" id="psi-guest-btn" type="button">访客模式（仅查看，无需登录）</button>' : '') +
       '<div class="psi-err" id="psi-err"></div>' +
       '</form>' +
       '<div id="psi-picker" style="display:none">' +
@@ -925,6 +988,18 @@
         btn.disabled = false;
       }
     });
+    var guestBtn = gateEl.querySelector('#psi-guest-btn');
+    if (guestBtn) guestBtn.addEventListener('click', async function () {
+      guestBtn.disabled = true;
+      setGateError('');
+      try {
+        await enterGuest();
+      } catch (err) {
+        setGateError(err.message || String(err));
+      } finally {
+        guestBtn.disabled = false;
+      }
+    });
     gateEl.querySelectorAll('.psi-demo button').forEach(function (b) {
       b.addEventListener('click', function () {
         gateEl.querySelector('#psi-email').value = b.dataset.email;
@@ -953,12 +1028,13 @@
       statusEl.id = 'psi-status';
       document.body.appendChild(statusEl);
     }
-    var roleText = { admin: '管理员', customer: '客户', dealer: '经销商' }[session.role] || '';
+    var roleText = { admin: '管理员', customer: '国代口径', dealer: '经销商', guest: '访客' }[session.role] || '';
     statusEl.innerHTML =
       '<span class="dot"></span><span id="psi-status-text">未连接</span>' +
-      '<button id="psi-sync-btn" title="立即同步">同步</button>' +
+      (isReadOnly() ? '' : '<button id="psi-sync-btn" title="立即同步">同步</button>') +
       '<button id="psi-logout-btn" title="退出登录">退出</button>';
-    statusEl.querySelector('#psi-sync-btn').onclick = syncNow;
+    var syncBtn = statusEl.querySelector('#psi-sync-btn');
+    if (syncBtn) syncBtn.onclick = syncNow;
     statusEl.querySelector('#psi-logout-btn').onclick = logout;
   }
   function setStatus(text, cls) {
@@ -1023,13 +1099,16 @@
       });
 
       var saved = restoreSession();
-      if (saved && saved.email) {
+      if (saved && saved.email && saved.role !== 'guest') {
         try {
           var userRes = await sb.auth.getUser();
           if (userRes.data && userRes.data.user) {
             session = saved;
             var profile = await loadProfile(userRes.data.user.id);
             session = Object.assign({}, saved, profile);
+            if (session.role !== 'admin' && session.role !== 'customer') {
+              throw new Error('当前阶段仅开放管理员和国代口径账号');
+            }
             if (session.role === 'admin' && !session.customerId) {
               await showCustomerPicker();
               return;
@@ -1058,6 +1137,11 @@
     var savedMock = restoreSession();
     if (savedMock) {
       session = savedMock;
+      if (session.role !== 'admin' && session.role !== 'customer') {
+        clearSession();
+        showGate();
+        return;
+      }
       activeCustomerId = session.customerId;
       hideGate();
       renderStatusBar();
@@ -1097,12 +1181,21 @@
       mode: MODE,
       isMock: function () { return MODE === 'mock'; },
       isReadOnly: isReadOnly,
-      push: function (cid) { return pushToCloud(cid || activeCustomerId); },
+      push: function (cid) {
+        if (isReadOnly()) throw new Error('read-only session cannot push');
+        return pushToCloud(cid || activeCustomerId);
+      },
       pull: function (cid) { return pullFromCloud(cid || activeCustomerId); },
       snapshot: snapshotBundle,
       diff: diffBundle,
-      flush: flushNow,
-      rollbackBatch: rollbackBatch,
+      flush: function () {
+        if (isReadOnly()) throw new Error('read-only session cannot flush');
+        return flushNow();
+      },
+      rollbackBatch: function () {
+        if (isReadOnly()) throw new Error('read-only session cannot rollback');
+        return rollbackBatch.apply(null, arguments);
+      },
       cleanBiz: cleanBiz,
       bizEqual: bizEqual,
       extOf: extOf

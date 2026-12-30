@@ -131,6 +131,8 @@
   /* ---------------- 批次 CRUD ---------------- */
 
   async function createBatch(kind, filename, summary) {
+    if (W.PSI && typeof W.PSI.isReadOnly==='function' && W.PSI.isReadOnly()) throw new Error('只读访客不能执行该操作');
+
     var c = cid();
     var now = new Date().toISOString();
     var row = {
@@ -172,6 +174,8 @@
   }
 
   async function finalizeBatch(id, items, counts) {
+    if (W.PSI && typeof W.PSI.isReadOnly==='function' && W.PSI.isReadOnly()) throw new Error('只读访客不能执行该操作');
+
     var c = cid();
     var summary = Object.assign({}, counts && counts.summary ? counts.summary : {});
     var patch = {
@@ -224,6 +228,8 @@
   }
 
   async function markRolledBack(id, note) {
+    if (W.PSI && typeof W.PSI.isReadOnly==='function' && W.PSI.isReadOnly()) throw new Error('只读访客不能执行该操作');
+
     var c = cid();
     var now = new Date().toISOString();
     var patch = {
@@ -247,6 +253,8 @@
   /* ---------------- 审计日志 ---------------- */
 
   async function audit(action, entity, entityId, payload, batchId) {
+    if (W.PSI && typeof W.PSI.isReadOnly==='function' && W.PSI.isReadOnly()) throw new Error('只读访客不能执行该操作');
+
     var c = cid();
     var row = {
       customer_id: c,
