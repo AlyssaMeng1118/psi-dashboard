@@ -4449,6 +4449,11 @@ function setMode(m){
   showTab(state.tab||"overview");
   setTimeout(preloadOcr,4000);
 })();
+/* 云端同步脚本需要访问主页面状态与渲染入口；仅暴露受控接口。 */
+window.state=state;
+window.save=save;
+window.renderAll=renderAll;
+window.showTab=showTab;
 </script>
   <script src="js/psi-batches.js"></script>
   <script src="js/psi-sync.js"></script>
