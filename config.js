@@ -10,5 +10,8 @@ window.PSI_CONFIG = {
   mode: 'supabase',
 
   supabaseUrl: 'https://bltritaxsgaexvbtsiuq.supabase.co',
-  supabaseAnonKey: 'sb_publishable_OFM4UsfQI-y53jQC7MaV0Q_okPPtvc3'
+  supabaseAnonKey: 'sb_publishable_OFM4UsfQI-y53jQC7MaV0Q_okPPtvc3',
+
+  // 访客模式仅允许只读查看该客户；写入仍由 RLS 拦截。
+  guestCustomerId: '11111111-1111-4111-8111-111111111111'
 };
