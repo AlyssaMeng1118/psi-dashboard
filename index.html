@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PSI_BUILD_20261229_AVAIL · AIMA MYANMAR · PSI DASHBOARD</title>
+<title>PSI_BUILD_20261229_PI_SPLIT · AIMA MYANMAR · PSI DASHBOARD</title>
+<meta name="psi-build" content="PSI_BUILD_20261229_PI_SPLIT">
 <style>
 /* SECTION: tokens */
 *,*::before,*::after{box-sizing:border-box}
@@ -552,6 +553,7 @@ body.view .ci,body.view .ct,body.view .cd,body.view #clientName{border-color:tra
           <button class="on" data-im="supply" type="button" data-i18n="imSup"></button>
           <button data-im="dealer" type="button" data-i18n="imDealer"></button>
           <button data-im="daily" type="button" data-i18n="imDaily"></button>
+          <button data-im="wholesale" type="button" data-i18n="imWsFlow"></button>
           <button data-im="stock" type="button" data-i18n="imStock"></button>
         </div>
       </div>
@@ -722,7 +724,7 @@ zh:{
  mtxT:"SKU × 门店矩阵",mtxD:"上格＝门店最新库存，下格＝窗口内零售；均可直接编辑",
  dailyT:"每日零售流水",dailyD:"每次导入的明细；同日期＋同门店＋同 SKU 自动覆盖",
  imT:"文本导入自动刷新",imD:"四类数据均可文本粘贴，解析预览确认后写入，所有指标即时重算",
- imSup:"上游履约",imDealer:"渠道档案",imDaily:"每日零售",imStock:"门店库存",
+ imSup:"上游履约",imDealer:"渠道档案",imDaily:"每日零售",imWsFlow:"分销流水",imStock:"门店库存",
  imParse:"解析预览",imApply:"确认导入",imDemo:"示例",
  imAuto:"自动应用解析结果",imAutoHint:"关闭时仅防抖预览，不写入数据；开启后停止输入约 0.8 秒且解析成功时自动应用。文本文件拖入后会自动读取并预览。",
  ocrAuto:"PI 图片/扫描件自动 OCR",btnOcr:"选择 PI 图片识别",ocrStatus:"",
@@ -773,10 +775,11 @@ zh:{
   supply:"AIMA-CH-16 折叠椅16寸 PO 5000 装柜 4200 开船 3800 到港 2600 清关 400 入库 2200 分销 1500\nAIMA-ST-24 高脚凳24寸：PO 2400，已装柜 2400，已开船 2100，已到港 1600，清关中 300，已入库 1200，已分销 860",
   dealer:"မြတ်နိုးလှိုင် trading|Yangon|Bogire|No.45, Bogyoke Aung San Rd, Yangon|09-44xxxxx|320|1800|420\nရွှေမန်း ကုမ္ပဏီ|Mandalay|Amarapura|84, 66 Street, Mandalay|09-25xxxxx|310|1500|380\nGolden Star Trading|Shan|Taunggyi|Main Rd, Taunggyi||120|640|150",
   daily:"2026-12-24\tBranch1\tAIMA-CH-16\t12\n2026-12-24\tBranch2\tAIMA-CH-16\t8\n2026-12-25\tBranch1\tAIMA-ST-24\t5",
+  wholesale:"2026-12-29\tMyanmar Agent\tAIMA-EX3\t20\n2026-12-29\tMyanmar Agent\tAIMA-LUNA\t12",
   stock:"Branch1\tAIMA-CH-16\t86\nBranch2\tAIMA-CH-16\t54\nBranch3\tAIMA-ST-24\t22"},
  imFmt:{supply:"SKU [名称] PO 装柜 开船 到港 清关 入库 分销",
   dealer:"渠道名称 | 省/邦 | 镇区 | 地址 | 电话 | 最新库存 | 累计进货 | 近30天销量",
-  daily:"日期  门店  SKU  数量",stock:"门店  SKU  数量（或首行为门店名的矩阵表）"}
+  daily:"日期  门店  SKU  数量",wholesale:"日期  经销商/国代  SKU  分销数量",stock:"门店  SKU  数量（或首行为门店名的矩阵表）"}
 },
 en:{
  brand:"PSI · PURCHASE ORDER / IN BOUND / SALE THROUGH / SALE OUT / INVENTORY",
@@ -808,7 +811,7 @@ en:{
  mtxT:"SKU × branch matrix",mtxD:"Top cell = latest branch stock, bottom = retail in window; editable",
  dailyT:"Daily Sale Out log",dailyD:"Every import lands here; same date + branch + SKU overwrites",
  imT:"Text import & auto refresh",imD:"Four data types are pasted as text, previewed, then written and every metric recomputes",
- imSup:"Upstream",imDealer:"Dealers",imDaily:"Daily retail",imStock:"Branch stock",
+ imSup:"Upstream",imDealer:"Dealers",imDaily:"Daily retail",imWsFlow:"Wholesale flow",imStock:"Branch stock",
  imParse:"Preview",imApply:"Apply",imDemo:"Demo",
  imAuto:"Auto-apply parsed results",imAutoHint:"When off, typing only refreshes the preview. When on, stable input for ~0.8s applies the parsed result automatically. Dropped text files are read and previewed automatically.",
  ocrAuto:"Auto OCR PI images/scans",btnOcr:"Select PI image to OCR",ocrStatus:"",
@@ -863,7 +866,7 @@ en:{
   stock:"Branch1\tAIMA-CH-16\t86\nBranch2\tAIMA-CH-16\t54"},
  imFmt:{supply:"SKU [name] PO Loaded Departed Arrived Customs In bound Sale through",
   dealer:"Dealer | State/Region | Township | Address | Phone | Stock | Inbound | 30d sales",
-  daily:"Date  Branch  SKU  Qty",stock:"Branch  SKU  Qty  (or a matrix with branch names in row 1)"}
+  daily:"Date  Branch  SKU  Qty",wholesale:"Date  Dealer/Agent  SKU  Wholesale qty",stock:"Branch  SKU  Qty  (or a matrix with branch names in row 1)"}
 },
 my:{
  brand:"PSI · မှာယူမှု / လက်ခံရရှိ / လျှောက်လမ်းဖြန့်ဝေ / ဆိုင်ရောင်းချ / လက်ကျန်",
@@ -945,11 +948,12 @@ my:{
  samples:{
   dealer:"မြတ်နိုးလှိုင် trading|Yangon|Bogire|No.45, Bogyoke Aung San Rd|09-44xxxxx|320|1800|420\nရန်ကုန်ရွှေတံခွန်|Yangon|Insein|Insein Main Rd||95|520|140",
   daily:"2026-12-24\tBranch1\tAIMA-CH-16\t12\n2026-12-25\tBranch3\tAIMA-ST-24\t4",
+  wholesale:"2026-12-29\tMyanmar Agent\tAIMA-EX3\t20",
   stock:"Branch1\tAIMA-CH-16\t86\nBranch4\tAIMA-CH-16\t31",
   supply:"AIMA-CH-16 PO 5000 Loaded 4200 Departed 3800 Arrived 2600 Customs 400 In bound 2200 Sale through 1500"},
  imFmt:{supply:"SKU [အမည်] PO တင်ပြီး ထွက်ပြီး ရောက်ပြီး အကောက်ခွန် ရရှိ ဖြန့်ဝေ",
   dealer:"အေးဂျင့် | ပြည်နယ် | မြို့နယ် | လိပ်စာ | ဖုန်း | လက်ကျန် | စုစုပေါင်း | ၃၀ရက်",
-  daily:"ရက်စွဲ  ဆိုင်  SKU  အရေအတွက်",stock:"ဆိုင်  SKU  အရေအတွက်"}
+  daily:"ရက်စွဲ  ဆိုင်  SKU  အရေအတွက်",wholesale:"ရက်စွဲ  အေးဂျင့်  SKU  လက်ကားအရေအတွက်",stock:"ဆိုင်  SKU  အရေအတွက်"}
 }};
 /* 批次/可编辑预览/软删除/审计 新增文案（三语） */
 var EXTRA_I18N={
@@ -1285,16 +1289,42 @@ function findPoForImport(c){
      &&!codeNorm(c.ctr)&&!codeNorm(c.vessel)&&!codeNorm(c.voyage))return same[0];
   return null;
 }
+function piKey(v){return codeNorm(v);}
+function piRows(pi){var k=piKey(pi);if(!k)return [];return state.rows.filter(function(r){return piKey(r.pi)===k;});}
+function piStageTotal(pi,stage,excludeId){return piRows(pi).reduce(function(sum,r){if(excludeId&&r.id===excludeId)return sum;return sum+n(r[stage]);},0);}
+function piPoTotal(pi){return piRows(pi).reduce(function(sum,r){return sum+n(r.po);},0);}
+function validatePiStageQty(it){
+  if(!it||!it.patch)return {ok:true};
+  var pi=it.patch.pi||"";if(!pi)return {ok:true};
+  var po=n(it.patch.po),stages=["loaded","sailed","arrived","customs","instock"];
+  for(var i=0;i<stages.length;i++){
+    var stage=stages[i],v=it.patch[stage];if(v===undefined||v==="")continue;
+    var old=piStageTotal(pi,stage,it._origId),cap=po>0?po:piPoTotal(pi);
+    if(cap>0&&old+n(v)>cap+0.0001)return {ok:false,stage:stage,pi:pi,old:old,add:n(v),cap:cap,msg:"PI "+pi+" 的"+SUPN()[SUP_K.indexOf(stage)]+"累计将为 "+fmt(old+n(v))+"，超过 PO "+fmt(cap)+"。请核对柜/BL 数量，或确认是否应按新 PI 行录入。"};
+  }
+  return {ok:true};
+}
+function normalizeStoreToken(v){
+  return String(v||"").trim().toLowerCase().replace(/[\s_-]+/g,"");
+}
+function storeAlias(st,idx){
+  var aliases=[st.name,st.en,"b"+(idx+1),"branch"+(idx+1),"branch "+(idx+1),"store"+(idx+1),"门店"+(idx+1),"分店"+(idx+1),"ဆိုင်"+(idx+1)];
+  return aliases.filter(Boolean).map(normalizeStoreToken);
+}
 function findStore(s){
-  var x=String(s||"").trim().toLowerCase();if(!x)return null;var i;
+  var x=normalizeStoreToken(s);if(!x)return null;var i;
   for(i=0;i<state.stores.length;i++){
     var st=state.stores[i];
-    if(String(st.name).toLowerCase()===x||String(st.en||"").toLowerCase()===x)return st;
+    if(normalizeStoreToken(st.name)===x||normalizeStoreToken(st.en)===x)return st;
   }
   for(i=0;i<state.stores.length;i++){
-    var s2=state.stores[i],al=[s2.name,s2.en,"b"+(i+1),"branch"+(i+1),"branch "+(i+1),"store"+(i+1),"ဆိုင်"+(i+1)].join("|").toLowerCase();
+    var s2=state.stores[i],al=storeAlias(s2,i);
     if(al.indexOf(x)>=0)return s2;
-    if(x.length>3&&(String(s2.name).toLowerCase().indexOf(x)>=0||x.indexOf(String(s2.name).toLowerCase())>=0))return s2;
+    if(x.length>3){
+      for(var j=0;j<al.length;j++){
+        if(al[j]&&(al[j].indexOf(x)>=0||x.indexOf(al[j])>=0))return s2;
+      }
+    }
   }
   return null;
 }
@@ -1521,8 +1551,10 @@ function totals(){
 }
 function renderKpis(){
   var AGG=totals(),over=0,al=0,rt=0;
-  state.rows.forEach(function(r){rt+=retailTotal(r.id);al+=allocTotal(r.id);
+  state.rows.forEach(function(r){al+=allocTotal(r.id);
     var c=stageCode(r);if(c==="late"||c==="mismatch"||c==="negative")over++;});
+  /* 零售按导入流水汇总，不要求必须先匹配到 PO 行；未匹配 SKU 的零售也计入 SO。 */
+  state.daily.forEach(function(d){rt+=n(d.qty);});
   // 期初库存作为初始余额进入分母：期初仓+累计入库、期初门店+累计配货；期初为 0 时与原口径一致
   var opWh=opTypeTotal("warehouse"),opStore=opTypeTotal("store");
   var avail=AGG.instock+opWh,sellDen=al+opStore;
@@ -2288,12 +2320,42 @@ function findDealer(name){
   }
   return null;
 }
-/* SECTION: daily parser */
-function parseDailyLine(l){
+/* SECTION: flow parser (daily retail / wholesale) */
+function isSkuToken(x){
+  var v=String(x||"").trim();
+  if(!v)return false;
+  /* Branch1 / B1 / Store 1 是门店名称，不能被车型规则误判。 */
+  if(/^(branch|b|store|shop|outlet|门店|分店|店)\s*\d{1,3}$/i.test(v))return false;
+  if(/^[A-Za-z]{1,6}[-_ ]?\d{1,5}[A-Za-z0-9]*$/.test(v))return true;
+  if(/^[A-Za-z]{2,8}\d{2,5}$/.test(v))return true;
+  return false;
+}
+function isNoiseName(x){
+  var v=String(x||"").trim();
+  if(!v)return true;
+  if(/^(date|日期|时间|门店|经销商|国代|客户|store|branch|dealer|agent|sku|车型|数量|qty|quantity|20\d{2}年?)$/i.test(v))return true;
+  if(/^20\d{2}$/.test(v)||/^20\d{2}年$/.test(v))return true;
+  if(DRE.test(v))return true;
+  if(/^[\d,.,]+$/.test(v))return true;
+  return false;
+}
+function matchNamedParty(name,kind){
+  var x=String(name||"").trim().toLowerCase();
+  if(!x||isNoiseName(x))return null;
+  var list=kind==="dealer"?state.dealers:state.stores;
+  for(var i=0;i<list.length;i++){
+    var a=String(list[i].name||"").trim().toLowerCase();
+    var b=String(list[i].nameEn||"").trim().toLowerCase();
+    if(a&&(a===x||x.indexOf(a)>=0||a.indexOf(x)>=0))return list[i];
+    if(b&&(b===x||x.indexOf(b)>=0||b.indexOf(x)>=0))return list[i];
+  }
+  return null;
+}
+function parseFlowLine(l,kind){
   var parts=splitLine(l);
-  var date="",storeStr="",skuStr="",qty=null;
+  var date="",partyStr="",skuStr="",qty=null;
   if(parts&&parts.length>=3){
-    var arr=parts.map(function(p){return String(p).trim();});
+    var arr=parts.map(function(p){return String(p).trim();}).filter(function(p){return p!=="";});
     var di=-1;
     for(var i=0;i<arr.length;i++)if(DRE.test(arr[i])){di=i;break;}
     if(di>=0){date=toDate(arr[di]);arr.splice(di,1);}else date=today();
@@ -2301,16 +2363,24 @@ function parseDailyLine(l){
     var qm=numAt(arr[qi]);
     if(qm&&/^[\s:：=]*[\d,.]+$/.test(arr[qi])){qty=qm.v;arr.splice(qi,1);}
     else if(qm){qty=qm.v;arr[qi]=arr[qi].replace(/[:：=]?\s*[\d,.]+/,"").trim();}
-    var stI=-1;
-    for(var j=0;j<arr.length;j++)if(findStore(arr[j])){stI=j;break;}
-    if(stI>=0){storeStr=arr[stI];arr.splice(stI,1);}
-    else if(arr.length>=2){
-      var cand=String(arr[0]).trim();
-      if(cand&&cand.length<40&&!/\d{4}/.test(cand)){
-        var ns=newStore(cand);state.stores.push(ns);storeStr=cand;arr.splice(0,1);
+    var pi=-1;
+    for(var j=0;j<arr.length;j++)if(matchNamedParty(arr[j],kind)){pi=j;break;}
+    if(pi>=0){partyStr=arr[pi];arr.splice(pi,1);}
+    else{
+      /* Branch1/B1/门店1 等明确主体优先；其余名称仍需避开车型、年份和数字。 */
+      for(var k=0;k<arr.length;k++){
+        if(kind==="store"&&/^(branch|b|store|shop|outlet|门店|分店|店)\s*\d{1,3}$/i.test(arr[k])){partyStr=arr[k];arr.splice(k,1);break;}
+      }
+      if(!partyStr){
+        for(var k=0;k<arr.length;k++){
+          if(!isNoiseName(arr[k])&&!isSkuToken(arr[k])){partyStr=arr[k];arr.splice(k,1);break;}
+        }
       }
     }
-    skuStr=arr.join(" ").trim();
+    /* 年份、日期、纯数字和表头不进入 SKU；例如“2026年 EX3”应只剩 EX3。 */
+    var skuParts=arr.filter(function(x){return !isNoiseName(x);});
+    if(skuParts.length)skuStr=skuParts.join(" ").trim();
+    else if(partyStr&&!isNoiseName(partyStr)){skuStr=partyStr;partyStr="";}
   }else{
     var dm=l.match(DRE);
     if(dm){date=toDate(dm[0]);l=l.replace(dm[0]," ");}else date=today();
@@ -2318,29 +2388,34 @@ function parseDailyLine(l){
     if(!nums.length)return null;
     qty=nums[nums.length-1].v;
     var rest=l.slice(0,nums[nums.length-1].i);
-    var st2=null;
-    for(var k=0;k<state.stores.length;k++){
-      var s3=state.stores[k];
-      if(s3.name&&rest.toLowerCase().indexOf(s3.name.toLowerCase())>=0){st2=s3;rest=rest.replace(new RegExp(String(s3.name).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i")," ");break;}
-      if(s3.en&&rest.toLowerCase().indexOf(s3.en.toLowerCase())>=0){st2=s3;rest=rest.replace(new RegExp(String(s3.en).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i")," ");break;}
-      var bm=rest.match(new RegExp("\\bB"+(k+1)+"\\b","i"));
-      if(bm){st2=s3;rest=rest.replace(bm[0]," ");break;}
-      var brm=rest.match(new RegExp("\\bbranch\\s?"+(k+1)+"\\b","i"));
-      if(brm){st2=s3;rest=rest.replace(brm[0]," ");break;}
-    }
-    if(!st2){
-      var headTok=(rest.split(/[\s,，;；|]+/).filter(function(x){return x&&x.length<36;})[0]||"").trim();
+    var party=matchNamedParty(rest,kind);
+    if(party){partyStr=party.name;rest=rest.replace(new RegExp(String(party.name).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i")," ");}
+    else{
+      var headTok=(rest.split(/[\s,，;；|]+/).filter(function(x){return x&&x.length<36&&!isNoiseName(x);})[0]||"").trim();
       if(!headTok)return null;
-      var ns2=newStore(headTok);state.stores.push(ns2);
-      st2=ns2;rest=rest.replace(headTok," ");
+      partyStr=headTok;rest=rest.replace(headTok," ");
     }
-    storeStr=st2.name;skuStr=rest.replace(/[：:|,，;；]+/g," ").trim();
+    skuStr=rest.replace(/[：:|,，;；]+/g," ").trim();
   }
   if(qty===null)return null;
-  var st=findStore(storeStr);
-  if(!st)return null;
-  return {date:date||today(),store:st,skuStr:skuStr,qty:qty};
+  /* 没有明确门店/经销商时，不凭空创建“2026年”或车型主体；车型保留在 SKU 字段。 */
+  if(!partyStr||isNoiseName(partyStr)||isSkuToken(partyStr)){
+    if(partyStr&&!isNoiseName(partyStr)&&isSkuToken(partyStr)&&!skuStr)skuStr=partyStr;
+    partyStr="";
+  }
+  var party=partyStr?(kind==="dealer"?(findDealer(partyStr)||matchNamedParty(partyStr,"dealer")):(findStore(partyStr)||matchNamedParty(partyStr,"store"))):null;
+  if(!party&&partyStr){
+    if(kind==="dealer"){party=newDealer();party.name=partyStr;state.dealers.push(party);}
+    else{party=newStore(partyStr);state.stores.push(party);}
+  }
+  var extra={};
+  var piM=skuStr.match(/\bPI[-_ ]?[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*\b/i);
+  if(piM){extra.pi=piM[0].replace(/\s+/g,"");skuStr=skuStr.replace(piM[0]," ").trim();}
+  var blM=skuStr.match(/\b(?:BL|BLNO|提单号)[:：\s]*([A-Z0-9]{6,})/i);
+  if(blM){extra.blNo=blM[1];skuStr=skuStr.replace(blM[0]," ").trim();}
+  return Object.assign({date:date||today(),store:party,skuStr:skuStr,qty:qty,kind:kind},extra);
 }
+function parseDailyLine(l){return parseFlowLine(l,"store");}
 /* SECTION: stock parser (line or matrix) */
 function parseStock(text){
   var lines=text.split(/\r?\n/).filter(function(l){return l.trim();});
@@ -3035,7 +3110,8 @@ function syncImportUI(){
   var tips={
    supply:LANG==="zh"?"支持自然语言或从 Excel 复制的行；同一 SKU 再次导入即覆盖更新。":(LANG==="en"?"Natural language or Excel rows; re-importing a SKU overwrites it.":"SKU တူလျှင် အစားထိုးပါမည်"),
    dealer:LANG==="zh"?"渠道名支持缅甸文；省/邦可写 Yangon / 仰光省 / ရန်ကုန် / MM-06，自动识别。":(LANG==="en"?"Burmese names supported. State may be Yangon / 仰光省 / ရန်ကုန် / MM-06.":"ပြည်နယ်အမည် အမျိုးမျိုး ဖြင့် ရေးနိုင်"),
-   daily:LANG==="zh"?"每行：日期 + 门店 + SKU + 数量。缺日期则按今天记。":(LANG==="en"?"One line = date + branch + SKU + qty; missing date → today.":"ရက် + ဆိုင် + SKU + အရေအတွက်"),
+   daily:LANG==="zh"?"每行：日期 + 门店 + SKU + 数量。缺日期则按今天记；“2026年”等年份不会被识别为门店。":(LANG==="en"?"One line = date + branch + SKU + qty; missing date → today. A bare year is ignored.":"ရက် + ဆိုင် + SKU + အရေအတွက်"),
+   wholesale:LANG==="zh"?"每行：日期 + 经销商/国代 + SKU + 本次分销数量。同一 PI/SKU 累计写入 Sale Through；若要覆盖累计值，请在“上游履约”直接改分销列。":(LANG==="en"?"One line = date + dealer/agent + SKU + wholesale qty. Quantities are accumulated into Sale Through for the matching SKU.":"ရက် + အေးဂျင့် + SKU + လက်ကားအရေအတွက်"),
    stock:LANG==="zh"?"支持两种：① 门店/SKU/数量 逐行 ② 首行为门店名的矩阵表（直接从网站复制粘贴即可）。":(LANG==="en"?"Either rows of branch + SKU + qty, or a matrix whose first row lists branch names — paste it straight from the website.":"ဆိုင် + SKU + အရေအတွက်")
   };
   $("#imTip").textContent=tips[state.imMode];
@@ -3056,9 +3132,9 @@ function pvFieldDefs(mode){
     ["stock","inbound"].forEach(function(k){defs.push({k:k,obj:"dealer",num:true,label:pvLabel(k)});});
   }else if(mode==="daily"){
     defs.push({k:"date",obj:"daily",label:pvLabel("date")});
-    defs.push({k:"storeName",obj:"daily",ro:true,label:pvLabel("store")});
-    defs.push({k:"skuStr",obj:"daily",label:pvLabel("sku")});
-    defs.push({k:"qty",obj:"daily",num:true,label:pvLabel("qty")});
+    defs.push({k:"storeName",obj:mode,label:pvLabel(mode==="wholesale"?"dealer":"store")});
+    defs.push({k:"skuStr",obj:mode,label:pvLabel("sku")});
+    defs.push({k:"qty",obj:mode,num:true,label:pvLabel("qty")});
   }else{
     defs.push({k:"storeName",obj:"stock",ro:true,label:pvLabel("store")});
     defs.push({k:"skuStr",obj:"stock",label:pvLabel("sku")});
@@ -3069,9 +3145,10 @@ function pvFieldDefs(mode){
 function pvVal(it,f){
   if(f.obj==="patch")return it.patch&&it.patch[f.k]!=null?it.patch[f.k]:"";
   if(f.obj==="dealer")return it.dealer&&it.dealer[f.k]!=null?it.dealer[f.k]:"";
-  if(f.obj==="daily"){
-    if(f.k==="storeName")return it.daily&&it.daily.store?it.daily.store.name:"";
-    return it.daily&&it.daily[f.k]!=null?it.daily[f.k]:"";
+  if(f.obj==="daily"||f.obj==="wholesale"){
+    var rec=it[f.obj];
+    if(f.k==="storeName")return rec&&rec.store?rec.store.name:(rec&&rec.partyName||"");
+    return rec&&rec[f.k]!=null?rec[f.k]:"";
   }
   if(f.obj==="stock"){
     if(f.k==="storeName")return it.store?it.store.name:"";
@@ -3084,7 +3161,13 @@ function pvSet(it,f,v){
   if(f.num){v=(v===""||v==null)?undefined:n(v);}else{v=String(v==null?"":v);}
   if(f.obj==="patch")it.patch[f.k]=v;
   else if(f.obj==="dealer")it.dealer[f.k]=v;
-  else if(f.obj==="daily")it.daily[f.k]=v;
+  else if(f.obj==="daily"||f.obj==="wholesale"){
+    it[f.obj][f.k]=v;
+    if(f.k==="storeName"){
+      it[f.obj].partyName=v;
+      it[f.obj].store=null;
+    }
+  }
   else if(f.obj==="stock")it.stock[f.k]=v;
   else if(f.obj==="root")it.sku=v;
 }
@@ -3092,7 +3175,10 @@ function pvTitle(it){
   var m=pendImp&&pendImp.mode;
   if(m==="supply")return it.sku+(it.patch&&it.patch.pi?" · "+it.patch.pi:"")+(it.patch&&it.patch.blNo?" · "+it.patch.blNo:"");
   if(m==="dealer")return it.dealer?(it.dealer.name+(it.dealer.nameEn?" / "+it.dealer.nameEn:"")):"";
-  if(m==="daily")return it.daily?it.daily.date+" · "+(it.daily.store?it.daily.store.name:"")+" · "+(it.daily.skuStr||"(all)"):"";
+  if(m==="daily"||m==="wholesale"){
+    var p=it[m];var nm=p&&(p.store?p.store.name:(p.partyName||""));
+    return p?p.date+" · "+(nm||"(未填门店/经销商)")+" · "+(p.skuStr||"(all)"):"";
+  }
   return it.store?(it.store.name+" · "+(it.skuStr||"(all)")):"";
 }
 function pvDetail(it){
@@ -3104,7 +3190,7 @@ function pvDetail(it){
     return parts.join(" / ");
   }
   if(m==="dealer"){var d=it.dealer||{};return [d.stateCode,d.tw,TH("stock")+" "+fmt(d.stock),TH("inb")+" "+fmt(d.inbound)].filter(Boolean).join(" · ");}
-  if(m==="daily")return TH("qty")+" "+fmt(it.daily&&it.daily.qty);
+  if(m==="daily"||m==="wholesale")return TH("qty")+" "+fmt(it[m]&&it[m].qty);
   return TH("stock")+" "+fmt(it.qty);
 }
 function pvDupKey(it){
@@ -3135,6 +3221,14 @@ function refreshCardMeta(card,it){
   if(op){op.className="op "+(isNew?"new":"upd");op.textContent=isNew?T("pvNew"):T("pvUpd");}
   var b=card.querySelector("[data-role='title']");if(b)b.textContent=pvTitle(it);
   var d=card.querySelector("[data-role='detail']");if(d)d.textContent=pvDetail(it);
+  var w=card.querySelector("[data-role='warn']");
+  if(w){
+    var vf=it&&it.patch?validatePiStageQty(it):{ok:true};
+    it.warn=vf.ok?"":vf.msg;
+    w.style.display=it.warn?"block":"none";
+    w.textContent=it.warn||"";
+    card.classList.toggle("piwarn",!!it.warn);
+  }
 }
 function refreshDupWarnings(){
   if(!pendImp||pendImp.mode!=="supply")return;
@@ -3226,9 +3320,10 @@ function buildPreview(){
       SUP_K.forEach(function(k){
         if(it.patch[k]!==undefined)detailParts.push(SUPN()[SUP_K.indexOf(k)]+" "+fmt(it.patch[k]));
       });
+      var vf=validatePiStageQty({patch:it.patch,_origId:r?r.id:null});
       list.push({sku:it.sku,patch:it.patch,isNew:!r,_origId:r?r.id:null,
         title:it.sku+(it.patch.pi?" · "+it.patch.pi:"")+(it.patch.blNo?" · "+it.patch.blNo:""),
-        detail:detailParts.join(" / ")});
+        detail:detailParts.join(" / "),warn:vf.ok?"":vf.msg});
     });
   }else if(mode==="dealer"){
     lines.forEach(function(l){
@@ -3238,11 +3333,11 @@ function buildPreview(){
       list.push({dealer:d,isNew:!ex,_origId:ex?ex.id:null,title:d.name+(d.nameEn?" / "+d.nameEn:""),
         detail:stateName(d.stateCode||"—")+" · "+(d.tw||"—")+" · "+TH("stock")+" "+fmt(d.stock)+" · "+TH("inb")+" "+fmt(d.inbound)});
     });
-  }else if(mode==="daily"){
+  }else if(mode==="daily"||mode==="wholesale"){
     lines.forEach(function(l){
-      if(/^(date|日期|branch|门店|sku)/i.test(l.trim())&&!/\d/.test(l))return;
-      var p=parseDailyLine(l);if(!p)return;
-      list.push({daily:p,isNew:true,title:p.date+" · "+p.store.name+" · "+(p.skuStr||"(all)"),detail:TH("qty")+" "+fmt(p.qty)});
+      if(/^(date|日期|branch|门店|dealer|经销商|国代|sku)/i.test(l.trim())&&!/\d/.test(l))return;
+      var p=parseFlowLine(l,mode==="wholesale"?"dealer":"store");if(!p)return;
+      list.push({[mode]:p,isNew:true,title:p.date+" · "+p.store.name+" · "+(p.skuStr||"(all)"),detail:TH("qty")+" "+fmt(p.qty)});
     });
   }else{
     var res=parseStock(txt);
@@ -3276,7 +3371,14 @@ function mutateImportRows(mode,list){
       ["pi","blNo","lineNo","ctr","vessel","voyage","etd","eta"].forEach(function(k){
         if(it.patch&&it.patch[k]!==undefined&&String(it.patch[k]).trim()!=="")r[k]=String(it.patch[k]).trim();
       });
-      SUP_K.forEach(function(k){if(it.patch&&it.patch[k]!==undefined&&it.patch[k]!=="")r[k]=it.patch[k];});
+      SUP_K.forEach(function(k){
+        if(!it.patch||it.patch[k]===undefined||it.patch[k]==="")return;
+        if(k==="po"){r.po=n(it.patch.po);}
+        else if(k==="wholesale"){r.wholesale=n(it.patch.wholesale);}
+        else {r[k]=Math.max(n(r[k]),n(it.patch[k]));}
+      });
+      var vf2=validatePiStageQty(it);
+      if(!vf2.ok)throw new Error(vf2.msg);
       r.updated=today();
     }else if(mode==="dealer"){
       var d=it._origId?dealerById(it._origId):findDealer(it.dealer.name);
@@ -3290,10 +3392,28 @@ function mutateImportRows(mode,list){
         upd++;
       }
     }else if(mode==="daily"){
-      var row=it.daily.skuStr?findSku(it.daily.skuStr):null;
-      if(it.daily.skuStr&&!row){row=newRow();row.sku=it.daily.skuStr;state.rows.push(row);add++;}
-      var rec=dailyOf(it.daily.date,it.daily.store.id,row?row.id:"");
-      rec.qty=it.daily.qty;upd++;
+      var d=it.daily;
+      if(d.storeName&&!d.store){
+        d.store=findStore(d.storeName)||matchNamedParty(d.storeName,"store");
+        if(!d.store){d.store=newStore(d.storeName);state.stores.push(d.store);add++;}
+      }
+      var row=d.skuStr?findSku(d.skuStr):null;
+      if(d.skuStr&&!row){row=newRow();row.sku=d.skuStr;state.rows.push(row);add++;}
+      var rec=dailyOf(d.date,d.store?d.store.id:"",row?row.id:"");
+      rec.qty=d.qty;upd++;
+    }else if(mode==="wholesale"){
+      var ws=it.wholesale;
+      if(ws.storeName&&!ws.store){
+        ws.store=findDealer(ws.storeName)||matchNamedParty(ws.storeName,"dealer");
+        if(!ws.store){ws.store=newDealer();ws.store.name=ws.storeName;state.dealers.push(ws.store);add++;}
+      }
+      var cand={sku:ws.skuStr,pi:ws.pi||"",blNo:ws.blNo||"",lineNo:ws.lineNo||"",ctr:ws.ctr||"",vessel:ws.vessel||"",voyage:ws.voyage||""};
+      var wr=ws.skuStr?findPoForImport(cand):null;
+      if(!wr){wr=newRow();wr.sku=ws.skuStr;state.rows.push(wr);add++;}
+      wr.wholesale=n(wr.wholesale)+n(ws.qty);
+      wr.updated=today();
+      if(ws.store&&ws.store.id){wr.dealerId=ws.store.id;wr.dealerName=ws.store.name;}
+      upd++;
     }else{
       var r2=it.skuStr?findSku(it.skuStr):null;
       if(it.skuStr&&!r2){r2=newRow();r2.sku=it.skuStr;state.rows.push(r2);add++;}
