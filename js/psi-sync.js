@@ -787,10 +787,11 @@
   }
 
   async function enterGuest() {
+    var cfg = CFG || {};
     session = {
       email: 'guest@psi.local',
       role: 'guest',
-      customerId: activeCustomerId || (CFG && CFG.guestCustomerId) || '',
+      customerId: activeCustomerId || cfg.guestCustomerId || '',
       displayName: '访客模式',
       guest: true
     };
@@ -952,7 +953,7 @@ async function loginWith(email, password) {
       '<label>邮箱</label><input id="psi-email" type="email" autocomplete="username" placeholder="name@company.com">' +
       '<label>密码</label><input id="psi-password" type="password" autocomplete="current-password" placeholder="••••••••">' +
       '<button class="psi-btn" id="psi-login-btn" type="submit">登录</button>' +
-      ((MODE === 'mock' || (CFG && CFG.guestCustomerId)) ? '<button class="psi-btn psi-btn-secondary" id="psi-guest-btn" type="button">访客模式（仅查看，无需登录）</button>' : '') +
+      ((MODE === 'mock' || MODE === 'supabase') ? '<button class="psi-btn psi-btn-secondary" id="psi-guest-btn" type="button">访客模式（仅查看，无需登录）</button>' : '') +
       '<div class="psi-err" id="psi-err"></div>' +
       '</form>' +
       '<div id="psi-picker" style="display:none">' +
