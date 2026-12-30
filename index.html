@@ -295,6 +295,31 @@ footer{margin-top:18px;font-size:11px;color:var(--sub);text-align:center;line-he
 #pngCanvas{display:none}
 /* SECTION: view + print */
 body.view .edit-only{display:none!important}
+body.readonly .edit-only{display:none!important}
+body.readonly #btnEdit,body.readonly #btnView,body.readonly #btnReload{display:none!important}
+body.readonly .ci,body.readonly .ct,body.readonly .cd,body.readonly #clientName,
+body.readonly input:not([type=search]):not([type=file]),
+body.readonly textarea,body.readonly select{
+  border-color:transparent!important;background:transparent!important;pointer-events:none;box-shadow:none;
+}
+body.readonly .dropzone,body.readonly #fileImport,body.readonly #opFile{display:none!important}
+body.readonly [data-rollback],body.readonly [data-op-edit],body.readonly [data-op-del],
+body.readonly [data-op-rm],body.readonly #opF_save,body.readonly #opPvApply,
+body.readonly #opPasteParse,body.readonly #btnImApply,body.readonly #btnImParse,
+body.readonly #btnImSample,body.readonly #btnImClear,body.readonly #btnOcr,
+body.readonly #btnImport,body.readonly #btnClearSample,body.readonly #btnRestoreSample,
+body.readonly #btnClear,body.readonly #btnBatch,body.readonly #btnParseTl,
+body.readonly #btnDemoTl,body.readonly #opAddBtn,body.readonly #opImportBtn,
+body.readonly #opPasteBtn,body.readonly #opTplBtn,body.readonly #opRefreshBtn,
+body.readonly #opF_cancel,body.readonly #opPasteCancel,body.readonly #opPvCancel{display:none!important}
+body.readonly .import-panel,body.readonly #tab-import,body.readonly #tab-opening{display:none!important}
+body.readonly .tabs .tab[data-tab="import"],body.readonly .tabs .tab[data-tab="opening"]{display:none!important}
+body.readonly button:not(.psi-session-control):not([data-allow-readonly]){pointer-events:none!important;cursor:not-allowed!important}
+body.readonly button:not(.psi-session-control):not([data-allow-readonly]).edit-only,
+body.readonly button:not(.psi-session-control):not([data-allow-readonly]).write-control{display:none!important}
+body.readonly a[href],body.readonly [contenteditable="true"]{pointer-events:none!important}
+body.readonly [contenteditable="true"]{user-select:none!important}
+body.readonly .tabbar .tab,body.readonly .tabs .tab{pointer-events:none!important}
 body.view .ci,body.view .ct,body.view .cd,body.view #clientName{border-color:transparent!important;background:transparent!important;pointer-events:none;box-shadow:none}
 @media print{
  body{background:#fff}
@@ -1376,6 +1401,7 @@ function riskCls(c){return c==="high"?"risk":(c==="watch"?"warn":"ok");}
 
 /* SECTION: storage */
 function save(){
+  if(window.PSI && typeof window.PSI.isReadOnly==='function' && window.PSI.isReadOnly())return;
   try{localStorage.setItem(SKEY,JSON.stringify({v:3,client:state.client,lang:state.lang,mode:state.mode,tab:state.tab,
     rows:state.rows,dealers:state.dealers,stores:state.stores,smove:state.smove,daily:state.daily,opening:state.opening,gallery:state.gallery,
     updated:state.updated,sync:state.sync,cfg:state.cfg,pngMode:state.pngMode,autoApplyIm:!!state.autoApplyIm,
@@ -2031,6 +2057,9 @@ function renderLinkOptions(){
 }
 /* SECTION: tabs */
 function showTab(name){
+  if(window.PSI && typeof window.PSI.isReadOnly==='function' && window.PSI.isReadOnly() && (name==='import'||name==='opening')){
+    name='overview';
+  }
   state.tab=name;
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name);});
   document.querySelectorAll("section.tab").forEach(function(s){s.classList.toggle("on",s.id==="tab-"+name);});
@@ -4124,6 +4153,9 @@ function bind(){
   $("#btnEdit").addEventListener("click",function(){setMode("edit");});
   $("#btnView").addEventListener("click",function(){setMode("view");});
   $("#btnReload").addEventListener("click",function(){
+    if(window.PSI && typeof window.PSI.isReadOnly==='function' && window.PSI.isReadOnly()){
+      var u0=new URL(window.location.href);u0.searchParams.set('v',String(Date.now()));window.location.href=u0.toString();return;
+    }
     try{save();}catch(e){}
     var u=new URL(window.location.href);
     u.searchParams.set("v",String(Date.now()));
@@ -4414,6 +4446,10 @@ function setLang(l){
   renderAll();showTab(state.tab);
 }
 function setMode(m){
+  if(m==='edit' && window.PSI && typeof window.PSI.isReadOnly==='function' && window.PSI.isReadOnly()){
+    toast('当前为只读访客模式，不能切换编辑');
+    return;
+  }
   state.mode=m;
   document.body.classList.toggle("view",m==="view");
   $("#btnEdit").classList.toggle("on",m==="edit");
@@ -4454,6 +4490,48 @@ window.state=state;
 window.save=save;
 window.renderAll=renderAll;
 window.showTab=showTab;
+
+window.applyPsiReadonly=function(readonly){
+  readonly=!!readonly;
+  document.body.classList.toggle('readonly',readonly);
+  if(readonly){
+    state.mode='view';
+    document.body.classList.add('view');
+    var eb=$('#btnEdit'),vb=$('#btnView');
+    if(eb)eb.classList.remove('on');
+    if(vb)vb.classList.add('on');
+    if(state.tab==='import'||state.tab==='opening')showTab('overview');
+  }
+};
+/* 访客只读：在捕获阶段拦截所有录入、保存、删除、导入、上传和编辑操作。 */
+window.addEventListener('keydown',function(e){
+  if(!document.body.classList.contains('readonly'))return;
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)){
+    if(t.type==='search'||t.hasAttribute('data-allow-readonly'))return;
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
+window.addEventListener('click',function(e){
+  if(!document.body.classList.contains('readonly'))return;
+  var t=e.target;
+  var el=t&&t.closest? t.closest('button,a,[role="button"],[data-write-control]'):null;
+  if(!el)return;
+  if(el.classList.contains('psi-session-control')||el.hasAttribute('data-allow-readonly'))return;
+  e.preventDefault();e.stopPropagation();
+},true);
+window.addEventListener('submit',function(e){
+  if(!document.body.classList.contains('readonly'))return;
+  e.preventDefault();e.stopPropagation();
+},true);
+window.addEventListener('change',function(e){
+  if(!document.body.classList.contains('readonly'))return;
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')){
+    if(t.type==='search'||t.hasAttribute('data-allow-readonly'))return;
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
 </script>
   <script src="js/psi-batches.js"></script>
   <script src="js/psi-sync.js"></script>
